@@ -281,6 +281,36 @@
   animation: lumen-pulse 2.2s ease-in-out infinite;
 }
 
+/* Launch popup — slow ken-burns + badge sheen */
+@keyframes lp-kenburns {
+  0%   { transform: scale(1); }
+  100% { transform: scale(1.06); }
+}
+.lp-kenburns {
+  animation: lp-kenburns 14s ease-in-out infinite alternate;
+}
+
+/* Desktop: blends the image's left edge into the copy area (no hard seam) */
+@media (min-width: 768px) {
+  .lp-image-fade {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+  }
+}
+
+@keyframes lp-sheen {
+  0%, 60% { transform: translateX(-120%) skewX(-20deg); }
+  100%    { transform: translateX(220%) skewX(-20deg); }
+}
+.lp-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: lp-sheen 3.2s ease-in-out infinite;
+}
+
 /* Preloader — Luminexa logo reveal (wordmark blur-in + mark fly-in + sheen) */
 .logo-reveal [style*="animation:lx"] {
   animation-iteration-count: 1 !important;
@@ -327,6 +357,8 @@
   }
   .marquee,
   .lumen-pulse,
+  .lp-kenburns,
+  .lp-sheen::after,
   .animate-in {
     animation: none !important;
   }

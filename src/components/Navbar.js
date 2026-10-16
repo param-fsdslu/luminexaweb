@@ -426,7 +426,7 @@ const Navbar = ({ isScrolled }) => {
                   className="flex items-center gap-3"
                 >
                   <div className="relative w-9 h-9 rounded-2xl   overflow-hidden">
-                    <Image src="/logo3.png" alt="Logo" fill className="object-contain p-1.5" />
+                    <Image src="/logo3-icon.png" alt="Logo" fill sizes="36px" className="object-contain p-1.5" />
                   </div>
                   <div className="leading-tight">
                     <p className="text-sm font-semibold text-foreground">Luminexa</p>
@@ -588,15 +588,23 @@ const Navbar = ({ isScrolled }) => {
         )}
       </AnimatePresence>
 
-      {/* ✅ BOTTOM CAPSULE DOCK (reduced height) */}
-      <AnimatePresence>
-        {showDock && !mobileMenuOpen && (
+      {/* ✅ BOTTOM CAPSULE DOCK (reduced height)
+          Always mounted so its logo/icons are loaded before it first slides in. */}
+      {(() => {
+        const dockVisible = showDock && !mobileMenuOpen;
+        return (
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.97 }}
+            initial={false}
+            animate={
+              dockVisible
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { opacity: 0, y: 18, scale: 0.97 }
+            }
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] w-[92vw] max-w-[560px]"
+            aria-hidden={!dockVisible}
+            inert={!dockVisible}
+            style={{ x: "-50%", pointerEvents: dockVisible ? "auto" : "none" }}
+            className="fixed bottom-5 left-1/2 z-[60] w-[92vw] max-w-[560px]"
           >
             <div
               className="
@@ -621,7 +629,14 @@ const Navbar = ({ isScrolled }) => {
                 aria-label="Home"
               >
                 <div className="relative w-7 h-7">
-                  <Image src="/logo3.png" alt="Logo" fill className="object-contain" />
+                  <Image
+                    src="/logo3-icon.png"
+                    alt="Logo"
+                    width={28}
+                    height={28}
+                    loading="eager"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
               </Link>
 
@@ -675,8 +690,8 @@ const Navbar = ({ isScrolled }) => {
               </Link>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
+        );
+      })()}
     </>
   );
 };

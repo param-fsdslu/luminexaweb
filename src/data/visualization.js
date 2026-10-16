@@ -90,23 +90,25 @@ const nex3dServices = [
     "title": "3D Immersive",
     "shortTitle": "Immersive Real Estate Experiences",
     "label": "Real Estate",
-    "heroBadge": "Built for real estate developers",
-    "description": "Give your sales and marketing teams an interactive way to present the entire development. Showcase high-rise apartments, villa communities, amenities, landscapes, and interiors in one connected 3D experience for project launches and buyer presentations.",
+    "heroBadge": "Explore. Experience. Select. Book.",
+    "tagline": "Interactive 3D Immersive Experiences for Modern Real Estate",
+    "description": "Transform apartments, villas, plotted developments and commercial projects into fully interactive digital experiences. Enable customers to explore properties in 3D, discover available units, compare options, schedule site visits and make secure booking payments — all through one connected platform.",
     "image": "/immersive-3d-aerial.webp",
     "heroImage": "/immersive-3d-aerial.webp",
-    "overview": "Present the full scale and vision of your development, from an aerial master plan to individual buildings and interiors. Let buyers explore towers, villas, internal roads, landscaped spaces, clubhouses, and shared amenities in context. Your team can guide the presentation or let prospects explore independently, helping them understand how every part of the project connects before a site visit.",
+    "overviewTitle": "One Immersive Platform. The Complete Property Buying Journey.",
+    "overview": "Give customers more than a virtual tour. With Luminexa’s integrated 3D Immersive platform, buyers can explore developments, discover available properties, review specifications, schedule visits and initiate bookings — all within one connected digital experience. From realistic visualization to real-time inventory and sales automation, Luminexa bridges the gap between property presentation and property purchase.",
     "projectHighlights": [
-      { "title": "The complete master plan", "description": "Show the entire development in 3D, including building placement, project phases, access roads, and open spaces." },
-      { "title": "Buildings, floors & homes", "description": "Take presentations from the project overview into selected towers, apartment layouts, villas, and interiors." },
-      { "title": "Amenities & surroundings", "description": "Showcase clubhouses, recreation areas, gardens, and shared facilities as part of the complete project." },
-      { "title": "Connected project exploration", "description": "Bring project routing and approved interior choices into the same experience for your sales gallery, website, and remote presentations." }
+      { "title": "Interactive 3D exploration", "description": "360° project exploration with building, tower, floor, villa and unit selection, an interactive master plan, hotspots, and exterior, interior and amenity views." },
+      { "title": "Inventory & property management", "description": "Tower-wise, floor-wise and unit-wise inventory with Available, Reserved, Booked and Sold statuses, search and filters, and dynamic pricing updates." },
+      { "title": "Lead generation, visits & payments", "description": "Enquiry and lead capture, site visit slot booking, booking requests for preferred units and payment gateway integration for booking advances." },
+      { "title": "Backend administration & integrations", "description": "A secure admin dashboard for units, pricing, visits, leads and payments, with reporting and CRM integration. Modules are scoped to each project." }
     ],
     "highlightTags": [
-      "Complete project in 3D",
-      "High-rise apartments",
-      "Villa communities",
-      "Interior customization",
-      "Project routing",
+      "Interactive 3D exploration",
+      "Real-time unit inventory",
+      "Site visit booking",
+      "Booking payments",
+      "Admin dashboard",
       "Laptop, tablet & mobile"
     ],
     "compatibility": {
@@ -122,22 +124,22 @@ const nex3dServices = [
     "features": [
       {
         "title": "High-rise apartment projects in 3D",
-        "description": "Explore the development from the skyline down to an individual apartment. Help buyers understand tower placement, floor layouts, shared spaces, and how their home connects to the wider community.",
-        "image": "/3d.jpg",
+        "description": "Tower selection, floor navigation, unit inventory and apartment exploration. Help buyers move from the skyline to an available apartment and understand how their home connects to the wider community.",
+        "image": "/highrise-apartment-3d.webp",
         "points": [
-          "Explore towers, floors, and apartment layouts",
-          "View entrances, podiums, landscaped areas, and amenities",
-          "Move from the project overview into selected home interiors"
+          "Select towers and navigate floor-wise views",
+          "Check unit area, facing, configuration and availability",
+          "Integrate 2D floor plans with the 3D view"
         ]
       },
       {
         "title": "Villa projects in 3D",
-        "description": "Present the character of every villa alongside the community around it. Let buyers explore home designs, gardens, internal roads, and shared facilities before visiting the site.",
+        "description": "Interactive villa selection, floor plans, interiors and availability. Present every villa within the community master plan, along with its roads, entrances, green spaces and shared amenities.",
         "image": "/immersive-3d-aerial.webp",
         "points": [
-          "Explore villa exteriors, layouts, and private outdoor spaces",
-          "Understand each home within the community master plan",
-          "Discover access roads, green spaces, and lifestyle amenities"
+          "Select villas from an interactive master plan",
+          "Explore villa floor plans, exteriors and interiors",
+          "See road connectivity, entrances and amenities"
         ]
       }
     ],
@@ -186,20 +188,28 @@ const nex3dServices = [
     },
     "faqs": [
       {
-        "question": "Can one experience include apartments and villas?",
-        "answer": "Yes. A mixed residential development can bring towers, apartments, villas, and shared amenities together within one project experience. The level of detail and accessible interiors are agreed during planning."
+        "question": "Can customers book a property directly from the 3D experience?",
+        "answer": "Yes. Unit selection, booking requests and secure payment gateways can be integrated to initiate online bookings."
       },
       {
-        "question": "What can buyers customize inside the home?",
-        "answer": "The experience can include wall colors, flooring, furniture arrangements, cabinetry, and other agreed finishes. We build the selection around your approved design options and sales packages."
+        "question": "Can we manage property inventory through an admin dashboard?",
+        "answer": "Yes. Authorized users can manage unit details, pricing, availability and booking status."
+      },
+      {
+        "question": "Can buyers schedule site visits?",
+        "answer": "Yes. A site visit booking module can let buyers choose dates and available time slots."
+      },
+      {
+        "question": "Can we integrate our existing CRM?",
+        "answer": "Yes, subject to the existing system’s API access and project requirements."
+      },
+      {
+        "question": "Can new features be added later?",
+        "answer": "Yes. A modular architecture allows additional features and integrations to be scoped and implemented over time."
       },
       {
         "question": "How does the routing system work?",
         "answer": "The map presents the project, its boundaries, and surrounding landmarks. Selecting a destination requests a road route from the project and displays the distance in kilometres and estimated travel duration. Selecting another destination updates the route and journey details."
-      },
-      {
-        "question": "Can we include unit details and availability?",
-        "answer": "Yes. Property details can appear alongside the 3D experience. Availability can be connected to a compatible inventory or CRM system, with fields and update frequency agreed during scoping."
       },
       {
         "question": "What do you need to build our experience?",
@@ -207,9 +217,9 @@ const nex3dServices = [
       }
     ],
     "cta": {
-      "title": "Bring your complete development into 3D.",
-      "description": "Share your master plan and project launch goals. We will build an immersive presentation around your development, interior options, and project routes to support your sales and marketing teams.",
-      "primaryText": "Discuss your project",
+      "title": "Not Just a 3D Experience. A Complete Digital Property Sales Platform.",
+      "description": "Share your project and sales goals. We will scope the immersive experience, inventory, site visit and booking modules your development needs — and give you a custom quotation.",
+      "primaryText": "Discuss Your Project",
       "primaryLink": "/contact-us",
       "secondaryText": "View portfolio",
       "secondaryLink": "/portfolio"

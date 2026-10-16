@@ -25,7 +25,7 @@ export default function ThreeDImmersivePage({ subService: content }) {
           <div>
             <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">{content.heroBadge}</p>
             <h1 className="mt-4 text-5xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">{content.title}</h1>
-            <p className="mt-5 text-2xl font-medium leading-snug">Showcase your complete real estate project in 3D.</p>
+            <p className="mt-5 text-2xl font-medium leading-snug">{content.tagline}</p>
             <p className="mt-5 max-w-xl leading-7 text-muted-foreground">{content.description}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full"><Link href={content.cta.primaryLink}>{content.cta.primaryText}<ArrowRight className="ml-2 size-4" /></Link></Button>
@@ -44,7 +44,7 @@ export default function ThreeDImmersivePage({ subService: content }) {
       <section id="project-experiences" className="scroll-mt-28 bg-muted/40 py-16 md:py-24">
         <div className={container}>
           <div className="mb-12 max-w-3xl">
-            <h2 className={heading}>Let buyers explore your complete project in 3D.</h2>
+            <h2 className={heading}>{content.overviewTitle}</h2>
             <p className="mt-5 leading-7 text-muted-foreground">{content.overview}</p>
           </div>
           <ul className="mb-12 grid gap-5 sm:grid-cols-2">

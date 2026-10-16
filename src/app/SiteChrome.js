@@ -18,6 +18,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
+import WelcomePopup from "@/components/WelcomePopup";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import ScrollProgress from "@/components/motion/ScrollProgress";
 import { Button } from "@/components/ui/button";
@@ -209,6 +210,7 @@ export default function SiteChrome({ children }) {
       <Navbar isScrolled={isScrolled} mounted={mounted} />
       {children}
       <CookieConsent />
+      <WelcomePopup />
       <Footer />
     </ThemeProvider>
   );
