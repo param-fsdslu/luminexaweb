@@ -2,6 +2,11 @@ const nexarServices = [
   {
     subSlug: "nexar",
     title: "nexAR",
+    seo: {
+      title: "nexAR: WebAR Experiences Without an App | Luminexa",
+      description:
+        "Point a phone at a poster, brochure or product and watch it come alive. nexAR runs in the browser, so customers never have to download an app.",
+    },
     description: "Browser-based AR experiences without app installation.",
     image: '/nex.jpg',
     overview: "<p>nexAR brings Augmented Reality (AR) experiences directly to the web, eliminating the need for app downloads or installations. With just a browser and an internet connection, users can instantly interact with immersive AR content on any device. By leveraging WebAR, businesses can enhance customer engagement, simplify product visualization, and create interactive campaigns that are easy to access and share. From marketing promotions to retail try-ons, nexAR delivers seamless AR experiences that work across platforms and devices.</p>",
@@ -33,6 +38,11 @@ const nexarServices = [
   {
     subSlug: "instant-app",
     title: "nexR",
+    seo: {
+      title: "nexR: Instant AR Apps (Coming Soon) | Luminexa",
+      description:
+        "nexR is Luminexa's upcoming platform for deploying instant augmented reality apps quickly. Talk to us about your AR use case.",
+    },
     description: "Upcoming instant AR apps for rapid deployment.",
     overview: "<p>nexR is an upcoming platform for instant AR applications, enabling rapid deployment of immersive experiences.</p>",
     benefits: [

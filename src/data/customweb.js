@@ -9,6 +9,11 @@ const customweb = [
   {
     subSlug: "custom-dashboards",
     title: "Dashboards & Portals",
+    seo: {
+      title: "Custom Dashboards & Client Portals | Luminexa",
+      description:
+        "Role-based dashboards and secure client, partner and admin portals that put the right numbers and actions in front of each user.",
+    },
     shortTitle: "Role-Based Dashboards",
     label: "Interfaces",
     heroBadge: "Custom Dashboards",
@@ -88,6 +93,11 @@ const customweb = [
   {
     subSlug: "industry-solutions",
     title: "Industry Solutions",
+    seo: {
+      title: "Industry-Specific Software Development | Luminexa",
+      description:
+        "Software tailored to how your sector works, for real estate, retail, education and more, instead of forcing your team into generic tools.",
+    },
     shortTitle: "Sector-Specific Applications",
     label: "Verticals",
     heroBadge: "Industry-Specific Software",
@@ -167,6 +177,11 @@ const customweb = [
   {
     subSlug: "automation-tools",
     title: "Internal Tools & Automation",
+    seo: {
+      title: "Internal Tools & Business Automation | Luminexa",
+      description:
+        "Internal tools that end re-typing and spreadsheet juggling: automated approvals, data sync and integrations between the systems you already use.",
+    },
     shortTitle: "Back-Office Tools",
     label: "Operations",
     heroBadge: "Internal Tooling",

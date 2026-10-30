@@ -9,6 +9,11 @@ const nex3dServices = [
   {
     subSlug: "3d-walkthroughs",
     title: "3D Walkthrough",
+    seo: {
+      title: "3D Architectural Walkthrough Services | Luminexa",
+      description:
+        "Cinematic 3D walkthroughs of interiors, exteriors, landscaping and amenities for project launches, sales presentations and approvals.",
+    },
     shortTitle: "Architectural Walkthroughs",
     label: "Architecture",
     heroBadge: "Cinematic Walkthroughs",
@@ -88,6 +93,11 @@ const nex3dServices = [
   {
     "subSlug": "digital-twin",
     "title": "3D Immersive",
+    "seo": {
+      "title": "Digital Twin & 3D Immersive Real Estate Platform | Luminexa",
+      "description":
+        "Interactive 3D digital twins for apartments, villas and plotted projects. Buyers explore units, check live availability, book visits and pay in one place.",
+    },
     "shortTitle": "Immersive Real Estate Experiences",
     "label": "Real Estate",
     "heroBadge": "Explore. Experience. Select. Book.",

@@ -3,6 +3,11 @@ const webdevelopment = [
   {
     subSlug: "website-development",
     title: "Website Development",
+    seo: {
+      title: "Website Development Company in India | Luminexa",
+      description:
+        "Fast, SEO-ready business websites and landing pages, designed and developed in-house, from corporate sites to high-converting product pages.",
+    },
     shortTitle: "Marketing & Corporate Sites",
     label: "Web",
     heroBadge: "Custom Websites",
@@ -80,6 +85,11 @@ const webdevelopment = [
   {
     subSlug: "mobile-app-development",
     title: "Mobile App Development",
+    seo: {
+      title: "Android & iOS App Development | Luminexa",
+      description:
+        "Android, iOS and cross-platform mobile apps designed and built in-house, from first prototype to app store launch and ongoing support.",
+    },
     shortTitle: "Android, iOS & Cross-Platform",
     label: "Mobile",
     heroBadge: "Native & Cross-Platform Apps",
@@ -158,6 +168,11 @@ const webdevelopment = [
   {
     subSlug: "ecommerce-development",
     title: "E-commerce Development",
+    seo: {
+      title: "Custom E-commerce Website Development | Luminexa",
+      description:
+        "Custom online stores with secure payments, carts, inventory and order dashboards, built to load fast and convert on mobile.",
+    },
     shortTitle: "Storefronts & Payments",
     label: "Commerce",
     heroBadge: "Custom Online Stores",

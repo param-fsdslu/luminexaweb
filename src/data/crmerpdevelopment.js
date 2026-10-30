@@ -9,6 +9,11 @@ const crmerpdevelopment = [
   {
     subSlug: "crm-development",
     title: "CRM Development",
+    seo: {
+      title: "Custom CRM Software Development in India | Luminexa",
+      description:
+        "CRM software built around your sales process: lead capture and routing, follow-up automation, quotations and approvals, with a full view of your pipeline.",
+    },
     shortTitle: "Sales & Customer CRM",
     label: "Sales Operations",
     heroBadge: "Custom CRM Systems",
@@ -121,6 +126,11 @@ const crmerpdevelopment = [
   {
     subSlug: "erp-development",
     title: "ERP Development",
+    seo: {
+      title: "Custom ERP Software Development in India | Luminexa",
+      description:
+        "Custom ERP covering purchase, inventory, dispatch, billing, HR and payroll. Start with the module that hurts most and grow the system from there.",
+    },
     shortTitle: "Operations & Inventory ERP",
     label: "Operations",
     heroBadge: "Custom ERP Systems",
@@ -235,6 +245,11 @@ const crmerpdevelopment = [
   {
     subSlug: "dashboards-reporting",
     title: "Dashboards & Reporting",
+    seo: {
+      title: "Business Dashboards & Reporting Software | Luminexa",
+      description:
+        "Role-based dashboards with drill-down reporting, alerts and scheduled reports, so every team works from numbers they trust.",
+    },
     shortTitle: "Business Intelligence",
     label: "Analytics",
     heroBadge: "Live KPI Dashboards",

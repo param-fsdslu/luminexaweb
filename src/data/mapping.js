@@ -2,6 +2,11 @@ const mapping = [
   {
     subSlug: "image-mapping",
     title: "Image Mapping",
+    seo: {
+      title: "Clickable Plot Layout Mapping for Real Estate | Luminexa",
+      description:
+        "Turn master plans into clickable layouts with live plot pricing, size and availability. Built for plotted developments, townships, villas and farmland.",
+    },
     shortTitle: "Interactive Layout Mapping",
     label: "Real Estate Tech",
     heroBadge: "Smart Property Navigation",
@@ -276,6 +281,11 @@ const mapping = [
   {
     subSlug: "drone-mapping",
     title: "Drone Mapping",
+    seo: {
+      title: "Drone Mapping & Land Survey Services | Luminexa",
+      description:
+        "Drone surveys, orthomosaic maps and contour mapping for land boundaries, layout planning, construction monitoring and agriculture.",
+    },
     shortTitle: "Aerial Survey & Analysis",
     label: "Survey & Intelligence",
     heroBadge: "High Accuracy Aerial Mapping",

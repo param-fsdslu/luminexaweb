@@ -3,6 +3,11 @@ const virtualtourServices = [
   {
     subSlug: "360-tour",
     title: "360 Virtual Tour",
+    seo: {
+      title: "360° Virtual Tour Services for Properties | Luminexa",
+      description:
+        "Interactive 360° virtual tours with hotspots, navigation and your branding. Show homes, offices, hotels and showrooms to remote visitors on any device.",
+    },
     description: "Interactive 360° walkthroughs with hotspots, navigation & branding.",
     image: "/virtualtour/360.jpg", // dummy path
     overview: `
@@ -42,6 +47,11 @@ const virtualtourServices = [
   {
     subSlug: "drone-tour",
     title: "Drone Virtual Tour",
+    seo: {
+      title: "Drone Virtual Tours for Resorts & Land | Luminexa",
+      description:
+        "Aerial 360° drone tours that show the full scale of resorts, farmland, layouts and large properties, so buyers and guests can explore before visiting.",
+    },
     description: "Aerial drone-based tours for resorts, farmlands, layouts & large properties.",
     image: "/virtualtour/drone.jpg", // dummy path
     overview: `
@@ -81,6 +91,11 @@ const virtualtourServices = [
   {
     subSlug: "3d-rendered-tour",
     title: "3D Rendered Virtual Tour",
+    seo: {
+      title: "3D Rendered Virtual Tours for Pre-Launch Projects | Luminexa",
+      description:
+        "Walk buyers through homes that aren't built yet. High-end 3D rendered virtual tours created from your design models, renders and animations.",
+    },
     description: "High-end 3D walkthroughs from design models, renders & animations.",
     image: "/virtualtour/3d.jpg", // dummy path
     overview: `
