@@ -13,26 +13,21 @@
  * page actually renders those FAQs.
  */
 
-import fs from "node:fs";
-import path from "node:path";
-
 const SITE = "https://luminexa.in";
 
-/* Some records still point at placeholder images that aren't in /public; skip those. */
-const firstExistingImage = (candidates) =>
-  candidates.find(
-    (src) =>
-      typeof src === "string" &&
-      src.startsWith("/") &&
-      fs.existsSync(path.join(process.cwd(), "public", src))
-  );
+/* The first image path given. Don't check these on disk: an fs call on a path
+   under process.cwd() makes Next copy the whole of /public into the server
+   function, which outgrew Netlify's upload limit. Every routed record points
+   at a real image; the dummy paths left in virtualtour.js are no longer routed. */
+const firstImage = (candidates) =>
+  candidates.find((src) => typeof src === "string" && src.startsWith("/"));
 
 export function buildServiceMetadata({ record, urlPath, images }) {
   const name = String(record.title || "").trim();
   const title = record.seo?.title || `${name} | Luminexa`;
   const description = record.seo?.description || String(record.description || "").trim();
   const url = `${SITE}${urlPath}`;
-  const image = firstExistingImage(images);
+  const image = firstImage(images);
 
   return {
     title,
@@ -79,7 +74,7 @@ const PROVIDER = {
 export function buildServiceSchemas({ record, urlPath, images, parent }) {
   const name = String(record.title || "").trim();
   const url = `${SITE}${urlPath}`;
-  const image = firstExistingImage(images);
+  const image = firstImage(images);
   const seo = record.seo || {};
   const cities = seo.areaServed?.length ? seo.areaServed : parent?.seo?.areaServed;
 
