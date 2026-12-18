@@ -1,7 +1,25 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+/**
+ * Home · process — "From brief to launch, one clear route."
+ *
+ * A clean white panel (inset like the hero's film frame) read as you scroll:
+ *   - left, pinned on large screens: the heading, and a big solid counter for
+ *     the step in focus ("03 / 06") over a six-part progress bar;
+ *   - right: the six steps as editorial rows on a vertical rail, their titles
+ *     a step below the section heading. The step crossing the middle of the
+ *     screen is in focus (the others dim), the rail fills up to it, and its
+ *     node lights lime: the only lime here (the panel itself is plain), with
+ *     lines and the counter in ink.
+ *
+ * Everything is driven from one scroll handler that reads positions directly,
+ * so the content is always rendered and visible: nothing waits on an
+ * IntersectionObserver or an animation frame to appear. Without JS the first
+ * step is simply the one in focus.
+ */
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { displayThinItalic } from "@/components/services/displayFonts";
 
 /* -------------------------------------------------------------------------- */
 /*  Real delivery process                                                      */
@@ -50,256 +68,178 @@ const DISPLAY = {
   letterSpacing: "-0.03em",
 };
 
-/* -------------------------------------------------------------------------- */
-/*  Route geometry                                                             */
-/*                                                                             */
-/*  The SVG stretches to the container (preserveAspectRatio="none") so viewBox  */
-/*  x maps linearly to width — that's what keeps the nodes locked to the card   */
-/*  columns below. Odd steps ride the crest, even steps the trough.             */
-/* -------------------------------------------------------------------------- */
-const VB_W = 1000;
-const VB_H = 130;
-const CREST = 34;
-const TROUGH = 100;
+const pad = (n) => String(n).padStart(2, "0");
 
-/* Card columns: 7-col grid, cards span 2 starting at 1,3,5 (top) and 2,4,6
-   (bottom). Node x = the centre of each card's span.
- *
- * The grid deliberately has NO column gap — the gutters are padding inside each
- * cell instead. With a real gap the centre of a 2-col span is
- * (s-1)(colW+gap) + colW + gap/2, which is not a fixed percentage: it drifts
- * with both the gap and the container width, so the nodes would slide off their
- * cards. With gap:0 the centre collapses to exactly s/7. */
-const NODE_X = [1, 2, 3, 4, 5, 6].map((s) => (s / 7) * 100);
+/* where, down the viewport, a step comes into focus */
+const FOCUS_LINE = 0.55;
 
-const routePoints = [
-  { x: 0, y: TROUGH },
-  ...NODE_X.map((pct, i) => ({
-    x: (pct / 100) * VB_W,
-    y: i % 2 === 0 ? CREST : TROUGH,
-  })),
-  { x: VB_W, y: TROUGH },
-];
-
-/* Smooth serpentine: horizontal tangents at every node. */
-const routeD = routePoints.reduce((d, p, i) => {
-  if (i === 0) return `M ${p.x} ${p.y}`;
-  const prev = routePoints[i - 1];
-  const dx = (p.x - prev.x) * 0.5;
-  return `${d} C ${prev.x + dx} ${prev.y}, ${p.x - dx} ${p.y}, ${p.x} ${p.y}`;
-}, "");
-
-/* -------------------------------------------------------------------------- */
-/*  Step card                                                                  */
-/* -------------------------------------------------------------------------- */
-function StepCard({ index, step, dark = false, className = "" }) {
-  const stepNo = String(index + 1).padStart(2, "0");
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.4 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className={`flex h-full flex-col rounded-[18px] border p-5 transition-colors duration-300 ${
-        dark
-          ? "border-foreground bg-foreground text-background"
-          : "border-border bg-background hover:border-foreground/35"
-      } ${className}`}
-    >
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${
-            dark ? "text-background/50" : "text-muted-foreground"
-          }`}
-        >
-          Step {stepNo}
-        </span>
-        <span className="rounded-full bg-lumen px-2.5 py-1 text-[10px] font-semibold text-lumen-foreground">
-          {step.tag}
-        </span>
-      </div>
-
-      <h3
-        className={`mt-4 text-[20px] font-bold ${
-          dark ? "text-background" : "text-foreground"
-        }`}
-        style={DISPLAY}
-      >
-        {step.title}
-      </h3>
-
-      <p
-        className={`mt-2 text-[12.5px] leading-relaxed ${
-          dark ? "text-background/65" : "text-muted-foreground"
-        }`}
-      >
-        {step.description}
-      </p>
-    </motion.div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Component — serpentine route (lg+) with a vertical fallback below           */
-/* -------------------------------------------------------------------------- */
 export default function WorkingSection() {
-  const routeRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: routeRef,
-    offset: ["start 80%", "end 60%"],
-  });
-  const drawn = useSpring(scrollYProgress, { stiffness: 90, damping: 26 });
+  const [active, setActive] = useState(0);
+  const listRef = useRef(null);
+  const railRef = useRef(null);
+  const fillRef = useRef(null);
+  const rowRefs = useRef([]);
+  const nodeRefs = useRef([]);
+
+  /* Focus, rail length and rail fill, all from the rows' current positions. */
+  const update = useCallback(() => {
+    const list = listRef.current;
+    const rail = railRef.current;
+    const fill = fillRef.current;
+    const nodes = nodeRefs.current;
+    if (!list || !rail || !fill || !nodes[0] || !nodes[steps.length - 1]) return;
+
+    const line = window.innerHeight * FOCUS_LINE;
+    let focus = 0;
+    rowRefs.current.forEach((row, i) => {
+      if (row && row.getBoundingClientRect().top < line) focus = i;
+    });
+    setActive(focus);
+
+    // the rail runs from the first node to the last one
+    const listTop = list.getBoundingClientRect().top;
+    const centre = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.top + r.height / 2;
+    };
+    const start = centre(nodes[0]);
+    const length = centre(nodes[steps.length - 1]) - start;
+    for (const el of [rail, fill]) {
+      el.style.top = `${start - listTop}px`;
+      el.style.height = `${length}px`;
+    }
+    const filled = length > 0 ? Math.min(Math.max((line - start) / length, 0), 1) : 0;
+    fill.style.transform = `scaleY(${filled})`;
+  }, []);
+
+  useEffect(() => {
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [update]);
 
   return (
-    <section className="relative w-full overflow-hidden py-20 md:py-28">
-      <div className="absolute inset-0 -z-10 bg-background" />
-      <div className="line-grid absolute inset-0 -z-10 opacity-[0.05]" />
-      <div className="absolute -bottom-28 -right-24 -z-10 h-[520px] w-[520px] rounded-full bg-lumen/15 blur-3xl" />
-
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
-        {/* ================= HEADER ================= */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
-          className="flex flex-wrap items-end justify-between gap-8"
-        >
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              <span className="lumen-pulse size-1.5 rounded-full bg-lumen" />
-              05 · How we work
-            </span>
-
-            <h2
-              className="mt-5 text-[30px] font-bold leading-[1.06] text-foreground sm:text-[38px] lg:text-[46px]"
-              style={DISPLAY}
-            >
+    <section className="w-full px-2 py-10 sm:px-3 md:px-4 md:py-14">
+      {/* `overflow-clip`, not `overflow-hidden`: a hidden overflow would make
+          this the scroll container and stop the left column from pinning */}
+      <div className="relative overflow-clip rounded-[22px] bg-white text-foreground sm:rounded-[28px]">
+        {/* Inside the 16px inset, max-w-[1248px] px-4 lands the content on the
+            home sections' max-w-7xl px-8 edge. */}
+        <div className="relative mx-auto max-w-[1248px] px-4 py-16 md:py-24 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          {/* ================= LEFT · pinned ================= */}
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 className="text-[30px] font-bold leading-[1.08] sm:text-[38px] lg:text-[44px]" style={DISPLAY}>
               From brief to launch,
               <br />
-              one clear <span className="lumen-mark">route.</span>
+              <span className={`${displayThinItalic.className} tracking-[-0.03em] text-foreground/80`}>
+                one clear route.
+              </span>
             </h2>
-          </div>
+            <p className="mt-5 max-w-[340px] text-[13.5px] leading-relaxed text-muted-foreground">
+              Six steps, one straight line. Every engagement runs the same
+              disciplined path — from the first workshop to continuous
+              optimization.
+            </p>
 
-          <p className="max-w-[340px] text-[13.5px] leading-relaxed text-muted-foreground">
-            Six steps, one straight line. Every engagement runs the same
-            disciplined path — from the first workshop to continuous
-            optimization.
-          </p>
-        </motion.div>
-
-        {/* ================= ROUTE (lg+) ================= */}
-        <div ref={routeRef} className="mt-16 hidden lg:block">
-          {/* crest row — steps 01 · 03 · 05 */}
-          <div className="grid grid-cols-7">
-            {[0, 2, 4].map((i, slot) => (
-              <div
-                key={steps[i].title}
-                className="col-span-2 px-2.5"
-                style={{ gridColumnStart: slot * 2 + 1 }}
-              >
-                <StepCard index={i} step={steps[i]} />
+            {/* counter for the step in focus */}
+            <div className="mt-14 hidden lg:block" aria-hidden>
+              <div className="flex items-end gap-4">
+                <div className="relative h-[168px] w-[230px] overflow-hidden">
+                  {steps.map((step, i) => (
+                    <span
+                      key={step.title}
+                      className={`absolute inset-x-0 bottom-0 text-[168px] font-extrabold leading-[0.8] text-foreground transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        i === active
+                          ? "translate-y-0 opacity-100"
+                          : i < active
+                            ? "-translate-y-10 opacity-0"
+                            : "translate-y-10 opacity-0"
+                      }`}
+                      style={{ ...DISPLAY, letterSpacing: "-0.06em" }}
+                    >
+                      {pad(i + 1)}
+                    </span>
+                  ))}
+                </div>
+                <div className="pb-2">
+                  <div className="text-[13px] font-semibold text-muted-foreground" style={DISPLAY}>
+                    / {pad(steps.length)}
+                  </div>
+                  <div className="mt-1 text-[18px] font-bold text-foreground" style={DISPLAY}>
+                    {steps[active].title}
+                  </div>
+                </div>
               </div>
-            ))}
+
+              <div className="mt-8 flex max-w-[340px] gap-1.5">
+                {steps.map((step, i) => (
+                  <span
+                    key={step.title}
+                    className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${
+                      i <= active ? "bg-foreground" : "bg-foreground/12"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
 
-          {/* the route itself */}
-          <div className="relative h-[130px]">
-            <svg
-              viewBox={`0 0 ${VB_W} ${VB_H}`}
-              preserveAspectRatio="none"
-              className="absolute inset-0 size-full"
+          {/* ================= RIGHT · the route ================= */}
+          <ol ref={listRef} className="relative mt-12 lg:mt-0">
+            {/* rail, and its fill (both placed by `update`) */}
+            <span ref={railRef} aria-hidden className="absolute left-[10px] w-[2px] rounded-full bg-foreground/10" />
+            <span
+              ref={fillRef}
               aria-hidden
-            >
-              <path
-                d={routeD}
-                fill="none"
-                stroke="currentColor"
-                className="text-border"
-                strokeWidth={2}
-                strokeDasharray="7 8"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <motion.path
-                d={routeD}
-                fill="none"
-                stroke="var(--lumen)"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                style={{ pathLength: drawn }}
-              />
-            </svg>
+              className="absolute left-[10px] w-[2px] origin-top rounded-full bg-foreground"
+              style={{ transform: "scaleY(0)" }}
+            />
 
-            {/* numbered nodes */}
-            {NODE_X.map((left, i) => (
-              <motion.span
-                key={steps[i].title}
-                initial={{ opacity: 0, scale: 0.6 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.4,
-                  delay: i * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="absolute z-10 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-lumen text-[12px] font-bold text-lumen-foreground shadow-[0_0_0_5px_var(--background)]"
-                style={{
-                  left: `${left}%`,
-                  top: `${((i % 2 === 0 ? CREST : TROUGH) / VB_H) * 100}%`,
-                  ...DISPLAY,
-                }}
-              >
-                {i + 1}
-              </motion.span>
-            ))}
+            {steps.map((step, i) => {
+              const state = i === active ? "focus" : i < active ? "done" : "next";
+              return (
+                <li
+                  key={step.title}
+                  ref={(el) => {
+                    rowRefs.current[i] = el;
+                  }}
+                  className={`relative py-10 pl-12 transition-opacity duration-500 md:py-14 md:pl-16 ${
+                    i > 0 ? "border-t border-foreground/[0.08]" : ""
+                  } ${state === "focus" ? "opacity-100" : "opacity-40 lg:opacity-30"}`}
+                >
+                  {/* node on the rail, level with the step label */}
+                  <span
+                    ref={(el) => {
+                      nodeRefs.current[i] = el;
+                    }}
+                    aria-hidden
+                    className={`absolute left-[11px] top-[calc(2.5rem+8px)] size-[12px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background-color,box-shadow] duration-500 md:top-[calc(3.5rem+8px)] ${
+                      state === "next"
+                        ? "bg-white shadow-[inset_0_0_0_2px_rgba(8,8,8,0.22)]"
+                        : state === "focus"
+                          ? "bg-lumen shadow-[0_0_0_7px_rgba(200,246,60,0.45)]"
+                          : "bg-foreground"
+                    }`}
+                  />
 
-            {/* endpoint labels */}
-            <span className="absolute left-0 top-[76%] -translate-y-1/2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              Start · Kickoff
-            </span>
-            <span className="absolute right-0 top-[24%] -translate-y-1/2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              Live &amp; evolving
-            </span>
-          </div>
-
-          {/* trough row — steps 02 · 04 · 06 */}
-          <div className="grid grid-cols-7">
-            {[1, 3, 5].map((i, slot) => (
-              <div
-                key={steps[i].title}
-                className="col-span-2 px-2.5"
-                style={{ gridColumnStart: slot * 2 + 2 }}
-              >
-                <StepCard
-                  index={i}
-                  step={steps[i]}
-                  dark={i === steps.length - 1}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ================= FALLBACK (below lg) ================= */}
-        <div className="relative mt-12 lg:hidden">
-          <div className="absolute bottom-0 left-[15px] top-2 w-px bg-border" />
-          <div className="space-y-4">
-            {steps.map((step, i) => (
-              <div key={step.title} className="relative pl-10">
-                <span className="absolute left-[15px] top-6 z-10 flex size-7 -translate-x-1/2 items-center justify-center rounded-full bg-lumen text-[11px] font-bold text-lumen-foreground shadow-[0_0_0_4px_var(--background)]">
-                  {i + 1}
-                </span>
-                <StepCard
-                  index={i}
-                  step={step}
-                  dark={i === steps.length - 1}
-                />
-              </div>
-            ))}
-          </div>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[11px] font-semibold uppercase leading-4 tracking-[0.16em]">
+                    <span className="text-foreground">Step {pad(i + 1)}</span>
+                    <span className="text-muted-foreground">{step.tag}</span>
+                  </div>
+                  <h3 className="mt-3 text-[22px] font-bold leading-tight sm:text-[26px] lg:text-[30px]" style={DISPLAY}>
+                    {step.title}
+                  </h3>
+                  <p className="mt-4 max-w-[480px] text-[14px] leading-relaxed text-muted-foreground">
+                    {step.description}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
     </section>

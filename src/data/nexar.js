@@ -1,3 +1,5 @@
+import { localKeywords } from "./seoIndia";
+
 const nexarServices = [
   {
     subSlug: "nexar",
@@ -6,6 +8,7 @@ const nexarServices = [
       title: "nexAR: WebAR Experiences Without an App | Luminexa",
       description:
         "Point a phone at a poster, brochure or product and watch it come alive. nexAR runs in the browser, so customers never have to download an app.",
+      keywords: localKeywords(["WebAR", "web-based AR", "AR without app", "augmented reality posters", "AR brochure", "AR product packaging"], "WebAR"),
     },
     description: "Browser-based AR experiences without app installation.",
     image: '/nex.jpg',
@@ -42,6 +45,7 @@ const nexarServices = [
       title: "nexR: Instant AR Apps (Coming Soon) | Luminexa",
       description:
         "nexR is Luminexa's upcoming platform for deploying instant augmented reality apps quickly. Talk to us about your AR use case.",
+      keywords: localKeywords(["instant AR app", "AR app development", "augmented reality app development"], "AR app development"),
     },
     description: "Upcoming instant AR apps for rapid deployment.",
     overview: "<p>nexR is an upcoming platform for instant AR applications, enabling rapid deployment of immersive experiences.</p>",

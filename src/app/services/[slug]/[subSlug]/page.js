@@ -10,7 +10,7 @@
 
 import { notFound } from "next/navigation";
 import services from "@/data/serviceData";
-import { buildServiceMetadata } from "@/lib/serviceMetadata";
+import { buildServiceMetadata, buildServiceSchemas } from "@/lib/serviceMetadata";
 import SubServiceDetails from "./SubServiceDetails";
 
 const findRecords = (slug, subSlug) => {
@@ -46,7 +46,25 @@ const SubServicePage = async ({ params }) => {
 
   if (!service || !subService) notFound();
 
-  return <SubServiceDetails />;
+  const schemas = buildServiceSchemas({
+    record: subService,
+    parent: service,
+    urlPath: `/services/${service.slug}/${subService.subSlug}`,
+    images: [subService.heroImage, subService.image, service.image],
+  });
+
+  return (
+    <>
+      {schemas.map((schema) => (
+        <script
+          key={schema["@type"]}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <SubServiceDetails />
+    </>
+  );
 };
 
 export default SubServicePage;

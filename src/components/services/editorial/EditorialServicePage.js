@@ -11,13 +11,17 @@
  *   headline: string[]            hero lines, animated in
  *   subcopy, tags[], stats[{value,label}]
  *   overview: { title, note, html }
- *   modules:  { label, note, title, items[{title,description,image,subSlug?}], hrefBase? }
+ *   modules:  { label, note, title, items[{title,description,image,points?,subSlug?}], hrefBase? }
  *   benefits: { note, title, items[] }
- *   useCases: { note, title, items[{title,description}] }
+ *   useCases: { label?, note, title, columns?, items[{title,description}] }
  *   process:  { note, title, steps[{step,title,description}], technologies[], deliverables[] }
  *   caseStudy:{ note, title, result, heading, description, image }
  *   faqs:     { note, title, items[{question,answer}] }
  *   cta:      { title, description, primaryText, primaryLink, secondaryText, secondaryLink }
+ *
+ * `extraSections` adds page-specific sections in the same shell and numbering:
+ *   [{ id, label, note, title, after, body }]  — `after` is the content key the
+ *   section follows ("overview" | "modules" | "benefits" | "useCases" | "process").
  */
 
 import React from "react";
@@ -29,6 +33,7 @@ import {
   INNER,
   Mono,
   PAD,
+  PointList,
   PRIMARY_BTN,
   Reveal,
   SECONDARY_BTN,
@@ -36,7 +41,7 @@ import {
   THEME,
 } from "./shell";
 
-const EditorialServicePage = ({ content, hero, breadcrumb }) => {
+const EditorialServicePage = ({ content, hero, breadcrumb, extraSections = [] }) => {
   const {
     headline = [],
     subcopy,
@@ -55,6 +60,23 @@ const EditorialServicePage = ({ content, hero, breadcrumb }) => {
   /* Section numbers follow whatever is actually present. */
   let n = 0;
   const idx = () => String(++n).padStart(2, "0");
+
+  /* Page-specific sections slotted in after a given built-in one. */
+  const extrasAfter = (key) =>
+    extraSections
+      .filter((extra) => extra.after === key)
+      .map((extra) => (
+        <Section
+          key={extra.id}
+          id={extra.id}
+          index={idx()}
+          label={extra.label}
+          note={extra.note}
+          title={extra.title}
+        >
+          {extra.body}
+        </Section>
+      ));
 
   return (
     <main
@@ -83,19 +105,22 @@ const EditorialServicePage = ({ content, hero, breadcrumb }) => {
 
             <h1 className="mt-5 font-[family-name:var(--im-display)] text-[44px] font-bold leading-[1.0] tracking-[-0.03em] sm:text-[58px] md:mt-7 md:text-[68px] md:leading-[0.98] lg:text-[76px]">
               {headline.map((line, i) => (
-                <motion.span
-                  key={line}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    delay: 0.08 + i * 0.1,
-                    duration: 0.65,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="block"
-                >
-                  {line}
-                </motion.span>
+                <React.Fragment key={line}>
+                  {/* Collapses visually between block lines, but keeps the words apart in the H1's text. */}
+                  {i > 0 ? " " : null}
+                  <motion.span
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      delay: 0.08 + i * 0.1,
+                      duration: 0.65,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="block"
+                  >
+                    {line}
+                  </motion.span>
+                </React.Fragment>
               ))}
             </h1>
 
@@ -218,6 +243,7 @@ const EditorialServicePage = ({ content, hero, breadcrumb }) => {
           </Reveal>
         </Section>
       ) : null}
+      {extrasAfter("overview")}
 
       {/* ── MODULES / FEATURES ── */}
       {modules?.items?.length ? (
@@ -259,6 +285,7 @@ const EditorialServicePage = ({ content, hero, breadcrumb }) => {
                     <p className="mt-2 text-sm leading-[1.6] text-[var(--im-muted)] md:mt-2.5 md:text-[15px]">
                       {item.description}
                     </p>
+                    <PointList points={item.points} className="mt-4" />
                     {item.subSlug ? (
                       <Mono className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-[var(--im-deep)]">
                         Explore
@@ -292,6 +319,7 @@ const EditorialServicePage = ({ content, hero, breadcrumb }) => {
           </div>
         </Section>
       ) : null}
+      {extrasAfter("modules")}
 
       {/* ── BENEFITS ── */}
       {benefits?.items?.length ? (
@@ -317,17 +345,22 @@ const EditorialServicePage = ({ content, hero, breadcrumb }) => {
           </div>
         </Section>
       ) : null}
+      {extrasAfter("benefits")}
 
       {/* ── USE CASES ── */}
       {useCases?.items?.length ? (
         <Section
           id="use-cases"
           index={idx()}
-          label="Use cases"
+          label={useCases.label || "Use cases"}
           note={useCases.note}
           title={useCases.title}
         >
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[rgba(17,19,21,0.11)] bg-[rgba(17,19,21,0.11)] md:grid-cols-3">
+          <div
+            className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[rgba(17,19,21,0.11)] bg-[rgba(17,19,21,0.11)] ${
+              useCases.columns === 2 ? "" : "md:grid-cols-3"
+            }`}
+          >
             {useCases.items.map((useCase, i) => (
               <div key={useCase.title} className="min-w-0 bg-background p-4 md:p-7">
                 <Mono className="text-[10px] text-[var(--im-deep)] md:text-[11px]">
@@ -344,6 +377,7 @@ const EditorialServicePage = ({ content, hero, breadcrumb }) => {
           </div>
         </Section>
       ) : null}
+      {extrasAfter("useCases")}
 
       {/* ── PROCESS + STACK ── */}
       {process?.steps?.length ? (
@@ -424,6 +458,7 @@ const EditorialServicePage = ({ content, hero, breadcrumb }) => {
           ) : null}
         </Section>
       ) : null}
+      {extrasAfter("process")}
 
       {/* ── CASE STUDY ── */}
       {caseStudy ? (

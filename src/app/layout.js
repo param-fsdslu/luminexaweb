@@ -31,11 +31,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-/* Montserrat — primary / display & heading font */
+/* Montserrat — primary / display & heading font. The variable font: one file
+   for every weight, in-between ones included. */
 const montserrat = Montserrat({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "variable",
   display: "swap",
 });
 

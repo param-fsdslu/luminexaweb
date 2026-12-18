@@ -5,6 +5,8 @@
  * straight to these three subSlugs, so keep the keys in sync with FEATURES in
  * src/components/services/CrmErpPage.js.
  */
+
+import { localKeywords } from "./seoIndia";
 const crmerpdevelopment = [
   {
     subSlug: "crm-development",
@@ -13,6 +15,7 @@ const crmerpdevelopment = [
       title: "Custom CRM Software Development in India | Luminexa",
       description:
         "CRM software built around your sales process: lead capture and routing, follow-up automation, quotations and approvals, with a full view of your pipeline.",
+      keywords: localKeywords(["custom CRM development", "CRM software development", "sales CRM", "lead management software", "CRM with call integration"], "CRM development company"),
     },
     shortTitle: "Sales & Customer CRM",
     label: "Sales Operations",
@@ -130,6 +133,7 @@ const crmerpdevelopment = [
       title: "Custom ERP Software Development in India | Luminexa",
       description:
         "Custom ERP covering purchase, inventory, dispatch, billing, HR and payroll. Start with the module that hurts most and grow the system from there.",
+      keywords: localKeywords(["custom ERP development", "ERP software development", "inventory management software", "billing and payroll software"], "ERP software development"),
     },
     shortTitle: "Operations & Inventory ERP",
     label: "Operations",
@@ -249,6 +253,7 @@ const crmerpdevelopment = [
       title: "Business Dashboards & Reporting Software | Luminexa",
       description:
         "Role-based dashboards with drill-down reporting, alerts and scheduled reports, so every team works from numbers they trust.",
+      keywords: localKeywords(["business dashboard development", "reporting software", "KPI dashboard", "role-based dashboards"], "dashboard development"),
     },
     shortTitle: "Business Intelligence",
     label: "Analytics",

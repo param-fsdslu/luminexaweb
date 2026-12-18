@@ -25,6 +25,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import services from "@/data/serviceData";
+import { displayThinItalic } from "./displayFonts";
 import {
   INNER,
   Mono,
@@ -274,11 +275,12 @@ const ServicesOverview = ({ variant = "full" }) => {
         <div className={INNER}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <Mono className="text-[11px] uppercase tracking-[0.12em] text-[var(--im-deep)] md:text-xs">
-                Services
-              </Mono>
-              <Heading className="mt-3.5 max-w-[620px] font-[family-name:var(--im-display)] text-[32px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[40px] md:mt-4 md:text-[48px]">
-                Technology Solutions Built for Real-World Impact
+              <Heading className="max-w-[620px] font-[family-name:var(--im-display)] text-[30px] font-bold leading-[1.08] tracking-[-0.04em] sm:text-[38px] lg:text-[44px]">
+                Technology built
+                <br />
+                <span className={`${displayThinItalic.className} tracking-[-0.03em] text-foreground/80`}>
+                  for real-world impact.
+                </span>
               </Heading>
             </div>
 

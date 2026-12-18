@@ -14,6 +14,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Calendar } from "lucide-react";
 import blogs from "@/data/blogData";
+import { displayThinItalic } from "@/components/services/displayFonts";
 import {
   INNER,
   Mono,
@@ -69,11 +70,10 @@ const BlogPage = ({ limit, showNewsletter = true }) => {
         <div className={INNER}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <Mono className="text-[11px] uppercase tracking-[0.12em] text-[var(--im-deep)] md:text-xs">
-                Blog
-              </Mono>
-              <h2 className="mt-3.5 max-w-[620px] font-[family-name:var(--im-display)] text-[32px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[40px] md:mt-4 md:text-[48px]">
-                What we&rsquo;ve been building.
+              <h2 className="max-w-[620px] font-[family-name:var(--im-display)] text-[30px] font-bold leading-[1.08] tracking-[-0.04em] sm:text-[38px] lg:text-[44px]">
+                What we&rsquo;ve
+                <br />
+                <span className={`${displayThinItalic.className} tracking-[-0.03em] text-foreground/80`}>been building.</span>
               </h2>
             </div>
 
@@ -86,7 +86,7 @@ const BlogPage = ({ limit, showNewsletter = true }) => {
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-5">
+          <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6 lg:gap-10">
             {shown.map((post, i) => (
               <Reveal key={post.slug} delay={i * 0.06} className="min-w-0">
                 <PostCard post={post} />
@@ -308,28 +308,29 @@ const BlogPage = ({ limit, showNewsletter = true }) => {
 };
 
 /* Compact card used by the homepage preview. */
+/* Homepage preview card: a tall card filled edge to edge by the post's image,
+   with just its title laid over the bottom on a dark fade, like the What's New
+   and PropTech cards. */
 const PostCard = ({ post }) => (
   <Link href={`/blogs/${post.slug}`} className="group block h-full">
-    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[var(--im-line-strong)] bg-[var(--im-panel)] transition-colors hover:border-[rgba(17,19,21,0.28)]">
-      <div className="relative h-[168px] overflow-hidden border-b border-[var(--im-line)]">
-        <Image
-          src={post.image || "/placeholder.jpg"}
-          alt={post.imageAlt || post.title}
-          fill
-          sizes="(max-width: 768px) 100vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-      </div>
-      <div className="flex flex-1 flex-col p-[18px] md:p-5">
-        <Mono className="block truncate text-[10px] uppercase tracking-[0.08em] text-[var(--im-deep)]">
-          {post.category} · {post.date}
-        </Mono>
-        <h3 className="mt-2 font-[family-name:var(--im-display)] text-[18px] font-semibold leading-tight text-[var(--im-ink)] md:text-[20px]">
+    <article className="relative isolate flex h-[420px] flex-col justify-end overflow-hidden rounded-[22px] bg-black text-white sm:rounded-[28px] md:h-[460px] lg:h-[500px]">
+      <Image
+        src={post.image || "/placeholder.jpg"}
+        alt={post.imageAlt || post.title}
+        fill
+        sizes="(max-width: 768px) 100vw, 34vw"
+        className="-z-10 object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+      />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+
+      <span className="absolute right-5 top-5 grid size-10 place-items-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors group-hover:bg-lumen group-hover:text-lumen-foreground">
+        <ArrowUpRight className="size-4" />
+      </span>
+
+      <div className="p-6 md:p-7">
+        <h3 className="font-[family-name:var(--im-display)] text-[22px] font-semibold leading-tight text-white md:text-[24px]">
           {post.title}
         </h3>
-        <p className="mt-2 text-sm leading-[1.6] text-[var(--im-muted)]">
-          {post.shortDescription}
-        </p>
       </div>
     </article>
   </Link>

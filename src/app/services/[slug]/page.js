@@ -10,7 +10,7 @@
 
 import { notFound } from "next/navigation";
 import services from "@/data/serviceData";
-import { buildServiceMetadata } from "@/lib/serviceMetadata";
+import { buildServiceMetadata, buildServiceSchemas } from "@/lib/serviceMetadata";
 import ServiceDetails from "./ServiceDetails";
 
 const findService = (slug) => services.find((s) => s.slug === slug);
@@ -36,10 +36,28 @@ export async function generateMetadata({ params }) {
 
 const ServicePage = async ({ params }) => {
   const { slug } = await params;
+  const service = findService(slug);
 
-  if (!findService(slug)) notFound();
+  if (!service) notFound();
 
-  return <ServiceDetails />;
+  const schemas = buildServiceSchemas({
+    record: service,
+    urlPath: `/services/${service.slug}`,
+    images: [service.image],
+  });
+
+  return (
+    <>
+      {schemas.map((schema) => (
+        <script
+          key={schema["@type"]}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <ServiceDetails />
+    </>
+  );
 };
 
 export default ServicePage;

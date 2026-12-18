@@ -11,39 +11,35 @@ import Blog from "@/app/blogs/page";
 import FAQSection from "@/components/FAQSection";
 import CTASection from "@/components/CTASection";
 import MainProduct from "@/components/MainProduct";
-import BelowHeroExperience from "@/components/BelowHeroExperience";
 
 export default function LandingPage() {
   return (
     <main className="flex-1 relative">
-      {/* Hero — headline reveal + capability ticker */}
+      {/* Hero — scroll-scrubbed sci-fi film under the taglines + industries
+          strip. The sections below carry no number / label row above their
+          titles (on this page only; FAQ keeps its label on /faq). */}
       <HeroSection />
 
-      {/* 01 · What's New — latest updates */}
-      
-
-      {/* 02 · Why Luminexa — animated counters */}
+      {/* Why Luminexa — animated counters */}
       <LogoSection />
 
+      {/* What's New — latest updates */}
       <WhatsNew />
 
-      {/* Live preview video */}
-      <BelowHeroExperience />
-
-      {/* 03 · Flagship product — visualization platform */}
+      {/* Flagship product — visualization platform */}
       <MainProduct />
 
       {/* Services overview */}
       <ServicesOverview variant="preview" />
 
-      {/* 04 · Capabilities */}
+      {/* Capabilities */}
       <FeatureSection />
 
-      {/* 05 · Process timeline (scroll-driven) */}
+      {/* Process timeline (scroll-driven) */}
       <WorkingSection />
 
-      {/* 07 · FAQ */}
-      <FAQSection />
+      {/* FAQ */}
+      <FAQSection labelled={false} />
 
       {/* Latest from the blog */}
       <Blog limit={3} showNewsletter={false} />

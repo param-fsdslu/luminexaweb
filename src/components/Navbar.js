@@ -33,8 +33,15 @@ import {
 } from "lucide-react";
 import { Button } from "./ui/button";
 
+// Pages whose hero runs full-bleed under the navbar (a dark photo/canvas behind
+// the bar): keep the frosted background on even at scroll-top so the dark nav
+// text stays legible. (None now: the 360 tour's hero is a framed card below the
+// bar, like the home page's.)
+const SOLID_NAV_PATHS = [];
+
 const Navbar = ({ isScrolled }) => {
   const pathname = usePathname();
+  const solidNav = SOLID_NAV_PATHS.includes(pathname);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showDock, setShowDock] = useState(false);
@@ -48,37 +55,52 @@ const Navbar = ({ isScrolled }) => {
   // Hide/Show top navbar based on scroll direction
   const [hideTopNav, setHideTopNav] = useState(false);
   const lastYRef = useRef(0);
+  const heroRef = useRef(null);
 
   useEffect(() => {
+    // a new page brings a new hero
+    heroRef.current = null;
+    const findHero = () =>
+      document.querySelector("[data-hero]") || document.querySelector("main section");
+
     const onScroll = () => {
       const y = window.scrollY || 0;
 
-      setShowDock(y > 140);
+      // Until the page's hero has scrolled out of view (on the home page: until
+      // the scroll-played film is over) the top bar stays put and the bottom
+      // pill stays hidden. A page without a hero counts one screen of scrolling.
+      if (!heroRef.current?.isConnected) heroRef.current = findHero();
+      const hero = heroRef.current;
+      const heroGone = hero ? hero.getBoundingClientRect().bottom <= 0 : y > window.innerHeight;
+      setShowDock(heroGone);
 
       const lastY = lastYRef.current;
       const delta = y - lastY;
 
-      if (Math.abs(delta) > 8) {
-        if (delta > 0 && y > 120) setHideTopNav(true);
-        if (delta < 0) setHideTopNav(false);
-      }
+      // past the hero, the top bar hides on the way down and returns on the way up
+      if (!heroGone) setHideTopNav(false);
+      else if (Math.abs(delta) > 8) setHideTopNav(delta > 0);
 
       lastYRef.current = y;
     };
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   const navItems = useMemo(
     () => [
-      { href: "/services", label: "Services", desc: "AI, Mapping, WebAR, 3D & More" },
-      { href: "/case-studies", label: "Case Studies", desc: "Real results & launches" },
-      { href: "/blogs", label: "Blog", desc: "Guides, insights, updates" },
+      { href: "/services", label: "Capabilities", desc: "AI, Mapping, WebAR, 3D & More" },
+      { href: "/case-studies", label: "Success Stories", desc: "Real results & launches" },
+      { href: "/blogs", label: "Insights", desc: "Guides, articles & updates" },
       { href: "/careers", label: "Careers", desc: "Join our team" },
-      { href: "/portfolio", label: "Portfolio", desc: "Python Developer Showcase" },
-      { href: "/about-us", label: "About Us", desc: "Who we are & why" },
+      { href: "/portfolio", label: "Our Work", desc: "Python Developer Showcase" },
+      { href: "/about-us", label: "About Nex", desc: "Who we are & why" },
     ],
     []
   );
@@ -86,9 +108,9 @@ const Navbar = ({ isScrolled }) => {
   const dockItems = useMemo(
     () => [
       { href: "/", label: "Home", icon: Home },
-      { href: "/services", label: "Services", icon: Layers3 },
-      { href: "/portfolio", label: "Work", icon: Grid2X2 },
-      { href: "/about-us", label: "About", icon: Info },
+      { href: "/services", label: "Capabilities", icon: Layers3 },
+      { href: "/portfolio", label: "Our Work", icon: Grid2X2 },
+      { href: "/about-us", label: "About Nex", icon: Info },
     ],
     []
   );
@@ -111,7 +133,7 @@ const Navbar = ({ isScrolled }) => {
           items: [
             { href: "/services/mapping", label: "Mapping & GIS", icon: Map },
             { href: "/services/360-virtual-tour", label: "360° Virtual Tour", icon: Camera },
-            { href: "/services/3d-visualization", label: "3D Visualization", icon: Box },
+            { href: "/services/3d-visualization", label: "3D Immersive", icon: Box },
             { href: "/services/augmented-reality", label: "nexAR — WebAR", icon: ScanLine },
           ],
         },
@@ -126,10 +148,10 @@ const Navbar = ({ isScrolled }) => {
         },
         {
           href: "/services/3d-visualization",
-          image: "/3d.jpg",
+          image: "/assets/immersive/3d-immersive.webp",
           badge: "Featured",
           title: "3D Immersive",
-          desc: "Photoreal 3D models, renders & walkthroughs.",
+          desc: "Interactive 3D projects, inventory & bookings.",
         },
       ],
     }),
@@ -182,105 +204,106 @@ const Navbar = ({ isScrolled }) => {
         transition={{ duration: 0.22, ease: "easeOut" }}
         onMouseLeave={() => setServicesOpen(false)}
         className={`sticky top-0 z-50 w-full backdrop-blur-lg transition-all duration-300 px-4 md:px-10 ${
-          isScrolled || servicesOpen ? "bg-background/80 border-b border-border shadow-sm" : "bg-transparent"
+          isScrolled || servicesOpen || solidNav ? "bg-background/80 border-b border-border shadow-sm" : "bg-transparent"
         }`}
       >
         <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="h-8 w-[120px]">
-              <Image
-                src="/logo.png"
-                width={160}
-                height={40}
-                alt="Logo"
-                className="w-full h-full object-contain"
-                priority
-              />
-            </div>
-            <span className="hidden lg:inline text-xs text-muted-foreground">
+          {/* Logo icon + tagline (at 1024px, the narrowest desktop width, the
+              tagline still clears the links on the right by ~36px) */}
+          <Link href="/" aria-label="Luminexa home" className="flex shrink-0 items-center gap-2">
+            <Image
+              src="/logo3-icon.png"
+              width={32}
+              height={32}
+              alt="Luminexa"
+              className="size-8 object-contain"
+              priority
+            />
+            <span className="whitespace-nowrap text-xs text-muted-foreground">
               • Elevate with AI
             </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navItems.map((item) => {
-              const active = isActive(item.href);
+          {/* Desktop, from lg up (six labels don't fit on one line at md): the
+              links, FAQ and Get Started all sit together on the right */}
+          <div className="hidden lg:flex items-center gap-8 xl:gap-10">
+            <nav className="flex items-center gap-6 xl:gap-8">
+              {navItems.map((item) => {
+                const active = isActive(item.href);
 
-              // "Services" opens the mega-menu dropdown
-              if (item.label === "Services") {
+                // "Capabilities" (/services) opens the mega-menu dropdown
+                if (item.href === "/services") {
+                  return (
+                    <div key={item.href} onMouseEnter={() => setServicesOpen(true)}>
+                      <Link
+                        href={item.href}
+                        className={`group relative flex items-center gap-1 whitespace-nowrap text-sm font-medium transition-colors ${
+                          active || servicesOpen
+                            ? "text-foreground"
+                            : "text-foreground/75 hover:text-foreground"
+                        }`}
+                      >
+                        {item.label}
+                        <ChevronDown
+                          className={`size-3.5 transition-transform duration-200 ${
+                            servicesOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                        <span
+                          className={`absolute left-0 -bottom-1.5 h-[2px] rounded-full bg-lumen transition-all duration-300 ${
+                            active || servicesOpen ? "w-full" : "w-0 group-hover:w-full"
+                          }`}
+                        />
+                      </Link>
+                    </div>
+                  );
+                }
+
                 return (
-                  <div key={item.href} onMouseEnter={() => setServicesOpen(true)}>
-                    <Link
-                      href={item.href}
-                      className={`group relative flex items-center gap-1 text-sm font-medium transition-colors ${
-                        active || servicesOpen
-                          ? "text-foreground"
-                          : "text-foreground/75 hover:text-foreground"
-                      }`}
-                    >
-                      {item.label}
-                      <ChevronDown
-                        className={`size-3.5 transition-transform duration-200 ${
-                          servicesOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                      <span
-                        className={`absolute left-0 -bottom-1.5 h-[2px] rounded-full bg-lumen transition-all duration-300 ${
-                          active || servicesOpen ? "w-full" : "w-0 group-hover:w-full"
-                        }`}
-                      />
-                    </Link>
-                  </div>
-                );
-              }
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onMouseEnter={() => setServicesOpen(false)}
-                  className={`group relative text-sm font-medium transition-colors ${
-                    active
-                      ? "text-foreground"
-                      : "text-foreground/75 hover:text-foreground"
-                  }`}
-                >
-                  {item.label}
-                  <span
-                    className={`absolute left-0 -bottom-1.5 h-[2px] rounded-full bg-lumen transition-all duration-300 ${
-                      active ? "w-full" : "w-0 group-hover:w-full"
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onMouseEnter={() => setServicesOpen(false)}
+                    className={`group relative whitespace-nowrap text-sm font-medium transition-colors ${
+                      active
+                        ? "text-foreground"
+                        : "text-foreground/75 hover:text-foreground"
                     }`}
-                  />
-                </Link>
-              );
-            })}
-          </nav>
+                  >
+                    {item.label}
+                    <span
+                      className={`absolute left-0 -bottom-1.5 h-[2px] rounded-full bg-lumen transition-all duration-300 ${
+                        active ? "w-full" : "w-0 group-hover:w-full"
+                      }`}
+                    />
+                  </Link>
+                );
+              })}
+            </nav>
 
-          {/* Desktop Right */}
-          <div className="hidden md:flex gap-3 items-center">
-            <Link
-              href="/faq"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              FAQ
-            </Link>
+            <div className="flex gap-3 items-center">
+              <Link
+                href="/faq"
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                FAQ
+              </Link>
 
-            <Link href="/getstarted">
-              <Button className="rounded-full text-sm group py-5 relative overflow-hidden bg-foreground text-background hover:bg-foreground/90 transition-all duration-200 shadow-sm">
-                <span className="relative z-10 flex items-center">
-                  Get Started
-                  <span className="ml-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-lumen text-lumen-foreground transition-transform duration-200 group-hover:translate-x-0.5">
-                    <ChevronRight className="size-3.5" />
+              <Link href="/getstarted">
+                <Button className="rounded-full text-sm group py-5 relative overflow-hidden bg-foreground text-background hover:bg-foreground/90 transition-all duration-200 shadow-sm">
+                  <span className="relative z-10 flex items-center">
+                    Get Started
+                    <span className="ml-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-lumen text-lumen-foreground transition-transform duration-200 group-hover:translate-x-0.5">
+                      <ChevronRight className="size-3.5" />
+                    </span>
                   </span>
-                </span>
-              </Button>
-            </Link>
+                </Button>
+              </Link>
+            </div>
           </div>
 
           {/* Mobile Toggle */}
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <Button
               variant="ghost"
               size="icon"
@@ -301,7 +324,7 @@ const Navbar = ({ isScrolled }) => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
-              className="absolute left-0 right-0 top-full z-50 hidden md:block"
+              className="absolute left-0 right-0 top-full z-50 hidden lg:block"
             >
               <div className="mx-auto max-w-6xl px-4 md:px-6 pb-4 pt-1">
                 <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
@@ -469,7 +492,7 @@ const Navbar = ({ isScrolled }) => {
                   >
                     <p className="text-[12px] text-muted-foreground">Talk</p>
                     <p className="text-sm font-semibold text-foreground flex items-center gap-1">
-                      Contact <MessageCircle className="size-4" />
+                      Connect <MessageCircle className="size-4" />
                     </p>
                   </Link>
                 </div>
@@ -554,7 +577,7 @@ const Navbar = ({ isScrolled }) => {
                     className="rounded-2xl border border-border/60 bg-background/60 px-3 py-3"
                   >
                     <p className="text-[12px] font-semibold text-foreground">Company</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">About</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">About Nex</p>
                   </Link>
                 </div>
               </div>
@@ -604,7 +627,7 @@ const Navbar = ({ isScrolled }) => {
             aria-hidden={!dockVisible}
             inert={!dockVisible}
             style={{ x: "-50%", pointerEvents: dockVisible ? "auto" : "none" }}
-            className="fixed bottom-5 left-1/2 z-[60] w-[92vw] max-w-[560px]"
+            className="fixed bottom-5 left-1/2 z-[60] w-[92vw] max-w-xl"
           >
             <div
               className="
@@ -620,8 +643,8 @@ const Navbar = ({ isScrolled }) => {
                 overflow-hidden
               "
             >
-              <div className="pointer-events-none absolute inset-0 opacity-80 bg-gradient-to-r from-primary/15 via-transparent to-secondary/15" />
-              <div className="pointer-events-none absolute -inset-24 blur-3xl opacity-40 bg-gradient-to-r from-primary/40 via-transparent to-secondary/40" />
+              <div className="pointer-events-none absolute inset-0 opacity-80 bg-gradient-to-l from-primary/15 via-transparent to-secondary/15" />
+              <div className="pointer-events-none absolute -inset-24 blur-3xl opacity-40 bg-gradient-to-l from-primary/40 via-transparent to-secondary/40" />
 
               <Link
                 href="/"
@@ -652,8 +675,8 @@ const Navbar = ({ isScrolled }) => {
                       key={item.href}
                       href={item.href}
                       className={`
-                        group relative flex items-center gap-2 rounded-full
-                        px-3 py-1.5 text-[12px] font-medium transition-all duration-200
+                        group relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full
+                        px-2.5 py-1.5 text-[12px] font-medium transition-all duration-200
                         ${
                           active
                             ? "bg-white/12 text-foreground"
@@ -685,7 +708,7 @@ const Navbar = ({ isScrolled }) => {
                   "
                 >
                   <MessageCircle className="size-[15px] group-hover:rotate-6 transition-transform duration-200" />
-                  <span className="hidden xs:inline">Contact</span>
+                  <span className="hidden xs:inline">Connect</span>
                 </button>
               </Link>
             </div>

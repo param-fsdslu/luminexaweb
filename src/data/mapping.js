@@ -1,3 +1,5 @@
+import { localKeywords } from "./seoIndia";
+
 const mapping = [
   {
     subSlug: "image-mapping",
@@ -6,6 +8,7 @@ const mapping = [
       title: "Clickable Plot Layout Mapping for Real Estate | Luminexa",
       description:
         "Turn master plans into clickable layouts with live plot pricing, size and availability. Built for plotted developments, townships, villas and farmland.",
+      keywords: localKeywords(["plot layout mapping", "clickable master plan", "interactive plot map", "real estate layout mapping", "plot availability map", "township layout mapping"], "plot mapping"),
     },
     shortTitle: "Interactive Layout Mapping",
     label: "Real Estate Tech",
@@ -285,6 +288,7 @@ const mapping = [
       title: "Drone Mapping & Land Survey Services | Luminexa",
       description:
         "Drone surveys, orthomosaic maps and contour mapping for land boundaries, layout planning, construction monitoring and agriculture.",
+      keywords: localKeywords(["drone mapping", "drone survey", "land survey drone", "orthomosaic mapping", "contour mapping", "construction monitoring drone"], "drone survey services"),
     },
     shortTitle: "Aerial Survey & Analysis",
     label: "Survey & Intelligence",

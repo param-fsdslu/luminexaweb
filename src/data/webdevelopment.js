@@ -1,4 +1,6 @@
 /** Sub-services under /services/website-app-development. */
+
+import { localKeywords } from "./seoIndia";
 const webdevelopment = [
   {
     subSlug: "website-development",
@@ -7,6 +9,7 @@ const webdevelopment = [
       title: "Website Development Company in India | Luminexa",
       description:
         "Fast, SEO-ready business websites and landing pages, designed and developed in-house, from corporate sites to high-converting product pages.",
+      keywords: localKeywords(["website development", "business website design", "SEO-ready website", "landing page development", "corporate website development"], "website development company"),
     },
     shortTitle: "Marketing & Corporate Sites",
     label: "Web",
@@ -89,6 +92,7 @@ const webdevelopment = [
       title: "Android & iOS App Development | Luminexa",
       description:
         "Android, iOS and cross-platform mobile apps designed and built in-house, from first prototype to app store launch and ongoing support.",
+      keywords: localKeywords(["mobile app development", "Android app development", "iOS app development", "cross-platform app development"], "mobile app development company"),
     },
     shortTitle: "Android, iOS & Cross-Platform",
     label: "Mobile",
@@ -172,6 +176,7 @@ const webdevelopment = [
       title: "Custom E-commerce Website Development | Luminexa",
       description:
         "Custom online stores with secure payments, carts, inventory and order dashboards, built to load fast and convert on mobile.",
+      keywords: localKeywords(["e-commerce website development", "online store development", "custom e-commerce development", "e-commerce with payment gateway"], "e-commerce website development"),
     },
     shortTitle: "Storefronts & Payments",
     label: "Commerce",

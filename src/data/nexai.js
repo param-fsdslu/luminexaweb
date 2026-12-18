@@ -1,3 +1,5 @@
+import { localKeywords } from "./seoIndia";
+
 const nexaiServices = [
   {
     subSlug: "ai-agents",
@@ -6,6 +8,7 @@ const nexaiServices = [
       title: "AI Agent Development for Business Workflows | Luminexa",
       description:
         "Custom AI agents that qualify leads, answer queries and run multi-step workflows across your tools, so your team spends less time on repetitive work.",
+      keywords: localKeywords(["AI agent development", "AI agents for business", "AI workflow agents", "AI lead qualification"], "AI agent development"),
     },
     description: "Intelligent agents for automated workflows.",
    overview: `
@@ -39,6 +42,7 @@ const nexaiServices = [
       title: "AI Chatbot Development for Customer Engagement | Luminexa",
       description:
         "Conversational AI chatbots that answer customer questions, capture leads and hand over to your team, available around the clock on your website.",
+      keywords: localKeywords(["AI chatbot development", "website chatbot", "customer support chatbot", "lead capture chatbot"], "AI chatbot development"),
     },
     description: "Conversational AI for customer engagement.",
     overview: "<p>AI Chatbots provide natural, human-like interactions for customer service, sales, and support, ensuring consistent and scalable engagement.</p>",
@@ -68,6 +72,7 @@ const nexaiServices = [
       title: "n8n Workflow Automation Services | Luminexa",
       description:
         "Custom n8n automation workflows that connect your CRM, forms, email and spreadsheets, removing manual data entry and speeding up everyday operations.",
+      keywords: localKeywords(["n8n automation", "n8n workflow automation", "workflow automation services", "CRM automation"], "workflow automation services"),
     },
     description: "Custom workflow automation using n8n for businesses.",
     overview: "<p>Design and implement automated workflows that connect apps, databases, and services to streamline business processes and reduce manual work.</p>",

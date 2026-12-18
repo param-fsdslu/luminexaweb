@@ -49,6 +49,60 @@ export const Mono = ({ children, className = "" }) => (
   <span className={`font-[family-name:var(--im-mono)] ${className}`}>{children}</span>
 );
 
+/*
+ * Heading + intro paragraph for a custom section body. The Section rail prints the
+ * title on mobile only, so this shows it from md up.
+ */
+export const SectionIntro = ({ title, description }) => (
+  <div className="max-w-[720px]">
+    <h2 className="hidden font-[family-name:var(--im-display)] text-[34px] font-bold leading-[1.2] tracking-[-0.02em] md:block [text-wrap:pretty]">
+      {title}
+    </h2>
+    <p className="text-base leading-[1.7] text-[var(--im-muted)] md:mt-5 md:text-[17px] [text-wrap:pretty]">
+      {description}
+    </p>
+  </div>
+);
+
+/* Numbered blocks in a hairline grid: one column on mobile, two from sm up. */
+export const NumberedGrid = ({ items, className = "" }) => (
+  <div
+    className={`grid gap-px overflow-hidden rounded-xl border border-[rgba(17,19,21,0.11)] bg-[rgba(17,19,21,0.11)] sm:grid-cols-2 ${className}`}
+  >
+    {items.map((item, i) => (
+      <div key={item.title} className="min-w-0 bg-background p-5 md:p-7">
+        <Mono className="text-[10px] text-[var(--im-deep)] md:text-[11px]">
+          {String(i + 1).padStart(2, "0")}
+        </Mono>
+        <h3 className="mt-2.5 font-[family-name:var(--im-display)] text-[17px] font-semibold leading-snug text-[var(--im-ink)] md:mt-3.5 md:text-lg">
+          {item.title}
+        </h3>
+        <p className="mt-2 text-sm leading-[1.6] text-[var(--im-muted)] md:text-[15px]">
+          {item.description}
+        </p>
+      </div>
+    ))}
+  </div>
+);
+
+/* Short arrow-led bullet list, used under card copy. */
+export const PointList = ({ points = [], className = "" }) =>
+  points.length ? (
+    <ul className={`space-y-2 border-t border-[var(--im-line)] pt-4 ${className}`}>
+      {points.map((point) => (
+        <li
+          key={point}
+          className="flex gap-2.5 text-sm leading-[1.55] text-[#262A2E] md:text-[15px]"
+        >
+          <span className="text-[var(--im-deep)]" aria-hidden="true">
+            →
+          </span>
+          {point}
+        </li>
+      ))}
+    </ul>
+  ) : null;
+
 export const Reveal = ({ children, delay = 0, className = "" }) => (
   <motion.div
     initial={{ opacity: 0, y: 16 }}

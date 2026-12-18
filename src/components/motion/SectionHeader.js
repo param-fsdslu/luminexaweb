@@ -7,6 +7,10 @@
  *   index="01"            — section number chip
  *   label="Services"      — overline label
  *   title="What we build" — heading (word-by-word reveal)
+ *   italic="for you."     — optional second line in the thin italic display
+ *                           cut: the site's "bold line + thin italic line" pairing
+ *   inline                — italic line runs on after the title instead of
+ *                           breaking onto its own line
  *   description="..."     — optional sub copy
  *   align="left" | "center"
  *   dark                  — set true on dark sections
@@ -28,18 +32,23 @@
  */
 
 import React, { useEffect, useRef } from "react";
+import { displayThinItalic } from "@/components/services/displayFonts";
 
 export default function SectionHeader({
   index,
   label,
   title,
+  italic,
   description,
+  inline = false,
   align = "left",
   dark = false,
   className = "",
 }) {
   const words = String(title || "").split(" ");
+  const italicWords = italic ? String(italic).split(" ") : [];
   const centered = align === "center";
+  const hasRow = Boolean(index || label);
   const titleRef = useRef(null);
 
   useEffect(() => {
@@ -67,25 +76,28 @@ export default function SectionHeader({
     <div
       className={`${centered ? "mx-auto flex flex-col items-center text-center" : ""} ${className}`}
     >
-      {/* index + label row */}
-      <div className={`flex items-center gap-3 ${centered ? "justify-center" : ""}`}>
-        {index && (
-          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-lumen px-1.5 text-[11px] font-bold tracking-wide text-lumen-foreground">
-            {index}
-          </span>
-        )}
-        {label && (
-          <span className={`section-label ${dark ? "!text-white/50" : ""}`}>{label}</span>
-        )}
-        {!centered && (
-          <div className={`h-px max-w-[120px] flex-1 ${dark ? "bg-white/15" : "bg-border"}`} />
-        )}
-      </div>
+      {/* index + label row: only when there is an index or a label (the home
+          page's sections have neither, so their titles stand alone) */}
+      {hasRow && (
+        <div className={`flex items-center gap-3 ${centered ? "justify-center" : ""}`}>
+          {index && (
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-lumen px-1.5 text-[11px] font-bold tracking-wide text-lumen-foreground">
+              {index}
+            </span>
+          )}
+          {label && (
+            <span className={`section-label ${dark ? "!text-white/50" : ""}`}>{label}</span>
+          )}
+          {!centered && (
+            <div className={`h-px max-w-[120px] flex-1 ${dark ? "bg-white/15" : "bg-border"}`} />
+          )}
+        </div>
+      )}
 
       {/* word-by-word title reveal — visible first, animated second */}
       <h2
         ref={titleRef}
-        className={`word-rise mt-4 text-[26px] font-bold leading-[1.08] sm:text-[32px] md:text-[38px] ${
+        className={`word-rise ${hasRow ? "mt-4" : ""} text-[30px] font-bold leading-[1.08] sm:text-[38px] lg:text-[44px] ${
           dark ? "text-white" : "text-foreground"
         }`}
         style={{
@@ -100,6 +112,21 @@ export default function SectionHeader({
           >
             {word}
             {i < words.length - 1 ? " " : ""}
+          </span>
+        ))}
+        {/* The italic words stay direct children of the h2 so `.word-rise > span`
+            reveals them too, carrying on from where the bold line's delays end. */}
+        {italicWords.length ? inline ? " " : <br /> : null}
+        {italicWords.map((word, i) => (
+          <span
+            key={`italic-${word}-${i}`}
+            className={`${displayThinItalic.className} tracking-[-0.03em] ${
+              dark ? "text-white/75" : "text-foreground/80"
+            }`}
+            style={{ animationDelay: `${0.06 + (words.length + i) * 0.045}s` }}
+          >
+            {word}
+            {i < italicWords.length - 1 ? " " : ""}
           </span>
         ))}
       </h2>

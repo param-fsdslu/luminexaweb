@@ -68,14 +68,21 @@ export default function WelcomePopup() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
+        // Radix auto-focuses the first non-link control on open ("Maybe later"),
+        // and with no prior click the browser paints its focus ring on it.
+        // Focus the dialog panel itself instead; Tab still reaches every control.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          e.currentTarget?.focus?.();
+        }}
         overlayClassName="z-[10000] bg-black/45 backdrop-blur-md"
-        className="z-[10001] block gap-0 overflow-hidden rounded-[28px] border border-black/5 bg-white p-0 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.45)] sm:max-w-xl md:max-w-[960px] [&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:rounded-full [&>button:last-child]:bg-white/80 [&>button:last-child]:p-2 [&>button:last-child]:text-neutral-900 [&>button:last-child]:opacity-100 [&>button:last-child]:shadow-md [&>button:last-child]:backdrop-blur-md [&>button:last-child]:hover:bg-white"
+        className="z-[10001] block gap-0 outline-none overflow-hidden rounded-[28px] border border-black/5 bg-white p-0 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.45)] sm:max-w-xl md:max-w-[960px] [&>button:last-child]:right-5 [&>button:last-child]:top-5 [&>button:last-child]:rounded-full [&>button:last-child]:bg-white/80 [&>button:last-child]:p-2 [&>button:last-child]:text-neutral-900 [&>button:last-child]:opacity-100 [&>button:last-child]:shadow-md [&>button:last-child]:backdrop-blur-md [&>button:last-child]:hover:bg-white"
       >
         <div className="relative min-h-[540px] w-full md:min-h-[520px]">
           {/* Background image — pushed to the right on desktop so the copy sits on white */}
           <div className="lp-image-fade absolute inset-0 overflow-hidden md:left-[26%]">
             <Image
-              src="/3d.jpg"
+              src="/assets/immersive/3d-immersive.webp"
               alt="3D immersive visualization"
               fill
               sizes="(min-width: 768px) 720px, 100vw"

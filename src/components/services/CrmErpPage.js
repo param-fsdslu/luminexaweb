@@ -7,14 +7,24 @@
  * hero widget — a console whose module switcher (Sales CRM / Inventory ERP /
  * Finance) drives its KPI tiles and a clickable pipeline.
  *
- * The Modules cards present the sub-services without navigation links.
+ * Page sections: what we build (custom CRM / ERP web apps), what is built in
+ * (role-based access, call and AI integration, more), and the four industries we
+ * support. Cards are informational only — no links to sub-service pages.
  */
 
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import EditorialServicePage from "./editorial/EditorialServicePage";
-import { KpiRow, Mono, Panel, PanelHeader, SegmentedTabs } from "./editorial/shell";
+import {
+  KpiRow,
+  Mono,
+  NumberedGrid,
+  Panel,
+  PanelHeader,
+  SectionIntro,
+  SegmentedTabs,
+} from "./editorial/shell";
 
 /* ── hero console ────────────────────────────────────────────────────────── */
 
@@ -167,12 +177,13 @@ const Console = () => {
 const CONTENT = {
   headline: ["One system.", "Every moving part."],
   subcopy:
-    "CRM, ERP and finance built around how your team actually works — leads, stock, invoices and approvals in a single place you own outright.",
+    "Custom CRM and ERP web apps built around your workflow — role-based access, call integration, AI integration and more, in one system you own outright.",
   tags: [
+    "Custom CRM & ERP",
     "Role-Based Access",
-    "Live Dashboards",
+    "Call Integration",
+    "AI Integration",
     "Workflow Automation",
-    "API Integrations",
     "On-Premise or Cloud",
   ],
   stats: [
@@ -182,41 +193,74 @@ const CONTENT = {
   ],
 
   overview: {
-    note: "Why a custom build.",
-    title: "Off-the-shelf software makes you work its way.",
+    note: "What we build.",
+    title: "Custom CRM & ERP web apps, built as per your workflow.",
     html: `
-      <p>Most teams end up running their business across a CRM that doesn&rsquo;t know about stock, a spreadsheet that doesn&rsquo;t know about approvals, and an accounting package that knows about neither. The gaps between them are where margin quietly leaks.</p>
-      <p>We build the system around your process instead. Lead capture, quotations, inventory, purchase, invoicing, payroll and reporting &mdash; designed as one flow, with role-based access so each team sees exactly what it should.</p>
-      <p>You own the code and the data. It runs on your cloud or your servers, integrates with the tools you already pay for, and changes when your process changes.</p>
+      <p>We build custom CRM and ERP web applications around the way your business already works, instead of making your team work the way off-the-shelf software does. Lead capture, quotations, inventory, purchase, invoicing, payroll and reporting &mdash; designed as one flow.</p>
+      <p>Whether you need role-based access for every team, calling integrated into the software, AI integration, or connections to the tools you already use, we build it into the same system.</p>
+      <p>You own the code and the data. It runs on your cloud or your servers, and changes when your process changes.</p>
     `,
   },
 
   modules: {
-    label: "Modules",
-    note: "Three layers, one database.",
-    title: "Three layers, one database.",
-    // Keep these cards visible without linking to sub-service pages.
+    columns: 2,
+    label: "What we build",
+    itemLabel: "Build",
+    note: "Custom web apps, built to your workflow.",
+    title: "Custom CRM & ERP web apps.",
+    // Informational cards: no subSlug, so they don't link or show "Explore".
     items: [
       {
-        subSlug: "crm-development",
-        title: "CRM & sales pipeline",
+        title: "Custom CRM web app",
         description:
-          "Lead capture from every channel, assignment rules, follow-up reminders, quotations and a pipeline your sales head can actually read.",
+          "A CRM shaped around how your team sells and serves customers, from the first enquiry to the closed deal and after-sales.",
         image: "/crm.jpg",
+        points: [
+          "Lead capture from your website, portals, calls and walk-ins",
+          "Assignment rules, follow-up reminders and quotations",
+          "A pipeline and dashboards your managers can actually read",
+        ],
       },
       {
-        subSlug: "erp-development",
-        title: "ERP & operations",
+        title: "Custom ERP web app",
         description:
-          "Purchase, multi-warehouse inventory, production, dispatch, billing, HR and payroll — connected, not bolted together.",
+          "An ERP that runs your operations the way they already work, with every department on one database.",
         image: "/net.jpg",
+        points: [
+          "Purchase, multi-warehouse inventory, production and dispatch",
+          "Billing, GST invoicing, HR and payroll",
+          "Approvals, audit trails and live reports for each role",
+        ],
+      },
+    ],
+  },
+
+  builtIn: {
+    label: "Built in",
+    note: "Whatever your workflow needs.",
+    title: "Role-based, call-ready, AI-enabled.",
+    description:
+      "Whether you need role-based access, calling inside the software, AI integration or more, it is built into the same web app rather than bolted on later.",
+    items: [
+      {
+        title: "Role-based access",
+        description:
+          "Each role gets its own screens, data and approvals, from field staff and sales to accounts and management.",
       },
       {
-        subSlug: "dashboards-reporting",
-        title: "Dashboards & reporting",
+        title: "Call integration",
         description:
-          "Live KPI boards per role, scheduled reports in the inbox, and drill-down from a number to the record behind it.",
-        image: "/web.jpg",
+          "Click-to-call from any lead or customer, with calls logged automatically and recordings attached where your telephony provider supports it.",
+      },
+      {
+        title: "AI integration",
+        description:
+          "AI where it saves time: lead scoring, call and chat summaries, suggested follow-ups and reading documents into forms.",
+      },
+      {
+        title: "And more",
+        description:
+          "WhatsApp, SMS and email, payment gateways, Tally or Zoho, and any tool with an API, connected to the same records.",
       },
     ],
   },
@@ -235,15 +279,15 @@ const CONTENT = {
   },
 
   useCases: {
-    note: "Where it fits best.",
-    title: "Where it fits best.",
+    label: "Industries",
+    columns: 2,
+    note: "Industries we support.",
+    title: "Industries we support.",
     items: [
-      { title: "Real estate & projects", description: "Enquiry to booking to collections, with unit inventory in the same system." },
+      { title: "Real estate", description: "Enquiries, site visits, bookings and collections, with unit inventory in the same system." },
       { title: "Manufacturing", description: "BOM, production planning, stores and dispatch against live order books." },
-      { title: "Distribution & retail", description: "Multi-location stock, pricing tiers, and route-wise sales tracking." },
-      { title: "Healthcare & clinics", description: "Patient records, appointments, pharmacy stock and billing in one flow." },
       { title: "Education", description: "Admissions, fee schedules, attendance and staff payroll." },
-      { title: "Services & agencies", description: "Retainers, timesheets, project profitability and recurring invoicing." },
+      { title: "Healthcare", description: "Patient records, appointments, pharmacy stock and billing in one flow." },
     ],
   },
 
@@ -255,7 +299,7 @@ const CONTENT = {
       { step: "02", title: "Build in modules", description: "The module that hurts most ships first, usually in six to eight weeks. You use it while we build the next one." },
       { step: "03", title: "Migrate & train", description: "Existing data cleaned and imported, staff trained on their own screens, then support through the first close." },
     ],
-    technologies: ["Next.js", "Node.js", "PostgreSQL", "Redis", "Prisma", "REST & GraphQL", "Tally / Zoho sync", "Razorpay", "Twilio & WhatsApp", "Docker"],
+    technologies: ["Next.js", "Node.js", "PostgreSQL", "Redis", "Prisma", "REST & GraphQL", "Tally / Zoho sync", "Razorpay", "Twilio & WhatsApp", "Telephony / IVR APIs", "AI / LLM APIs", "Docker"],
     deliverables: [
       "Process map and module-by-module scope",
       "Working system with role-based logins",
@@ -283,6 +327,8 @@ const CONTENT = {
     items: [
       { question: "Do we own the system, or is this a subscription?", answer: "You own it. The source code, the database and the deployment are handed over to you. We charge for the build and, if you want it, an ongoing support retainer — never per seat." },
       { question: "Can it work with the software we already use?", answer: "Usually, yes. We integrate with accounting tools like Tally and Zoho Books, payment gateways, WhatsApp and SMS providers, and anything else that exposes an API. Where there is no API we look at scheduled imports." },
+      { question: "Can you integrate calling into the CRM?", answer: "Yes. We connect your telephony or IVR provider so your team can call from a lead or customer record. Calls are logged automatically, with recordings attached where the provider supports it." },
+      { question: "Can you add AI to our CRM or ERP?", answer: "Yes. We add AI where it saves your team time, such as lead scoring, call and chat summaries, suggested follow-ups and reading documents into forms. The features that fit your workflow are agreed during scoping." },
       { question: "How long does a first rollout take?", answer: "A focused first module is typically six to eight weeks from signed scope. A full CRM and ERP across several departments is normally staged over four to six months, with each module going live as it is ready." },
       { question: "What happens to our existing data?", answer: "We migrate it. Customers, items, opening balances and historical transactions are cleaned, mapped and imported, with a reconciliation pass before you go live." },
       { question: "Cloud or our own servers?", answer: "Either. Most clients run on managed cloud, but if data residency or policy requires it we deploy on your own infrastructure and document the whole setup." },
@@ -300,9 +346,27 @@ const CONTENT = {
   },
 };
 
+/* "Built in" sits straight after "What we build". */
+const EXTRA_SECTIONS = [
+  {
+    id: "built-in",
+    after: "modules",
+    label: CONTENT.builtIn.label,
+    note: CONTENT.builtIn.note,
+    title: CONTENT.builtIn.title,
+    body: (
+      <>
+        <SectionIntro title={CONTENT.builtIn.title} description={CONTENT.builtIn.description} />
+        <NumberedGrid items={CONTENT.builtIn.items} className="mt-8 md:mt-10" />
+      </>
+    ),
+  },
+];
+
 const CrmErpPage = ({ service }) => (
   <EditorialServicePage
     content={CONTENT}
+    extraSections={EXTRA_SECTIONS}
     hero={<Console />}
     breadcrumb={service?.title?.trim() || "CRM | ERP System Development"}
   />

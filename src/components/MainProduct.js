@@ -1,373 +1,430 @@
 "use client";
 
 /**
- * Home · section 03 — Visualization.
+ * Home · PropTech — "Transforming real estate with next-gen PropTech."
  *
- * Implements variant "1a — Editorial refine (light)" from the `Luminexa Section.dc.html`
- * design doc (Claude Design project "Hi UI UX Redesign"). The doc's raw hex values are
- * mapped onto the site's tokens rather than hard-coded: #c6f24e → `lumen`,
- * #0e0e10 → `foreground`, #ececed → `border`, #6b6b70 → `muted-foreground`.
+ * One pinned, horizontally scrolling row. The stage holds the screen while
+ * the reader scrolls down, and the row slides left at the same pace, so the
+ * page reads sideways: the pitch (heading, one line of copy, a call to
+ * action), then a card for each of three PropTech capabilities, then a wider
+ * closing card with a call to action. The four cards share one height, and
+ * each is a step wider than the one before, building to the close.
  *
- * The doc's <image-slot> placeholder is a design-canvas element, not something that
- * ships — here it resolves to the section's existing /vid1.mp4 loop, which already
- * carried the doc's "Live preview" badge.
+ * The pitch is as tall as the cards: heading and copy along the cards'
+ * tops, and along their bottoms a numbered index of the four cards, each a
+ * button that scrolls the row to its card; the card in view keeps its row
+ * dark while the others step back.
+ *
+ * Every card is a full-bleed real photo with its text laid over the bottom,
+ * the same frame, fade and type as the What's New cards above it (rounded
+ * 28px, black-to-clear gradient, white display title, softer white copy).
+ * The only motion besides the slide is each photo drifting a little inside
+ * its frame, for depth. The photos are in full colour. Under the row a
+ * counter and a hairline track
+ * progress.
+ *
+ * Everything the scroll moves is set straight on the elements, not through
+ * React state; only the counter changes state, once per card. With
+ * prefers-reduced-motion nothing pins: the row is a plain horizontal scroller
+ * with snap points.
+ *
+ * Images in /assets/proptech, all from Pixabay (Pixabay Content License,
+ * free for commercial use), at 1280px:
+ *   township-aerial   planned township, towers and red-roofed villas #7691774
+ *   show-flat-living  staged living room, sand sofa and black table #9053405
+ *   tower-modular     white modular residential tower against the sky #2179337
+ *   new-homes-aerial  new homes along a road at golden hour, aerial #8188179
  */
 
-import React from "react";
-import { motion } from "framer-motion";
-import Link from "next/link";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
-  ArrowUpRight,
-  Box,
-  Check,
-  FileText,
-  Gauge,
-  Map,
-  MousePointerClick,
-  Navigation,
-  Rotate3d,
-} from "lucide-react";
-import { Button } from "./ui/button";
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "framer-motion";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { displayThinItalic } from "@/components/services/displayFonts";
 
-/* -------------------------------------------------------------------------- */
-/*  Motion variants                                                            */
-/* -------------------------------------------------------------------------- */
-const container = {
-  hidden: { opacity: 0, y: 12 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { staggerChildren: 0.12, duration: 0.55, ease: "easeOut" },
-  },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
-};
-
-/* -------------------------------------------------------------------------- */
-/*  Content                                                                    */
-/* -------------------------------------------------------------------------- */
-const features = [
-  {
-    icon: Map,
-    title: "Image mapping",
-    description:
-      "Tap any plot to open dimensions, pricing, availability and documents instantly.",
-  },
-  {
-    icon: Rotate3d,
-    title: "360° virtual tours",
-    description:
-      "Immersive walkthroughs and aerial perspectives explored remotely, anytime.",
-  },
-  {
-    icon: Box,
-    title: "3D immersive preview",
-    description:
-      "Photoreal 3D of future phases for confident, faster decision-making.",
-  },
-  {
-    icon: Navigation,
-    title: "Smart routing",
-    description:
-      "Live directions, ETA and branded overlays with one-tap QR share links.",
-  },
-];
-
-const buyerActions = [
-  "Tap plots to open details instantly",
-  "View floor plans, images & PDFs",
-  "Explore via 360° tours & hotspots",
-  "See 3D renders for future phases",
-  "Get live routes & travel time",
-  "Open or share navigation via QR",
-];
-
-const quickStats = [
-  { icon: MousePointerClick, label: "Tap-to-view", sub: "Instant details" },
-  { icon: FileText, label: "Docs & plans", sub: "Floor plans, PDFs" },
-  { icon: Gauge, label: "Fast UX", sub: "Smooth navigation" },
-];
-
-/* Hotspot positions are percentage-based so they track the media as it scales. */
-const hotspots = [
-  { top: "28%", left: "22%", delay: "0s" },
-  { top: "57%", left: "55%", delay: "0.8s" },
-  { top: "39%", left: "79%", delay: "1.5s" },
-];
-
-/* Space Grotesk — the doc's display face, already loaded by the root layout. */
 const DISPLAY = { fontFamily: "var(--font-display, 'Montserrat', sans-serif)" };
+const EASE = [0.22, 1, 0.36, 1];
 
-/* -------------------------------------------------------------------------- */
+/* the capabilities, one card each; `pos` keeps the subject in frame
+   when the landscape photo is cropped to the card. `size`: the card's width
+   and the photo's `sizes` (the photo is ~18% wider than its card, so it can
+   drift) */
+const SLIDES = [
+  {
+    title: "Interactive site plans",
+    description:
+      "Tap any plot or unit for size, price, availability and documents.",
+    image: {
+      src: "/assets/proptech/township-aerial.webp",
+      alt: "Aerial view of a planned township: apartment towers, rows of red-roofed villas and a pool among the trees",
+      pos: "45% 50%",
+    },
+    // the narrowest
+    size: {
+      box: "w-[80vw] sm:w-[56vw] md:w-[42vw] lg:w-[34vw] xl:w-[460px]",
+      sizes: "(max-width: 640px) 96vw, (max-width: 1024px) 50vw, 550px",
+    },
+  },
+  {
+    title: "3D digital twins",
+    description:
+      "Photoreal towers and future phases, explorable before they're built.",
+    image: {
+      src: "/assets/proptech/tower-modular.webp",
+      alt: "A white modular residential tower, its stacked blocks set against a pale sky",
+      pos: "50% 62%",
+    },
+    // a step wider
+    size: {
+      box: "w-[84vw] sm:w-[64vw] md:w-[50vw] lg:w-[42vw] xl:w-[580px]",
+      sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 60vw, 690px",
+    },
+  },
+  {
+    title: "360° virtual tours",
+    description: "Walk show flats and amenities remotely, on any device.",
+    image: {
+      src: "/assets/proptech/show-flat-living.webp",
+      alt: "A staged show-flat living room: a sand-coloured sofa, a round black table and an olive tree by the window",
+      pos: "50% 60%",
+    },
+    // wider again
+    size: {
+      box: "w-[88vw] sm:w-[72vw] md:w-[58vw] lg:w-[52vw] xl:w-[720px]",
+      sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 70vw, 850px",
+    },
+  },
+];
+/* the capabilities and the closing card */
+const CLOSING = {
+  title: "One platform for every launch",
+  src: "/assets/proptech/new-homes-aerial.webp",
+  alt: "Aerial view of new homes going up along a road at golden hour, with fields and a town beyond",
+  pos: "50% 55%",
+};
+const TOTAL = SLIDES.length + 1;
+/* the index rows: each card's title */
+const INDEX = [...SLIDES.map((s) => ({ title: s.title })), { title: CLOSING.title }];
+const pad2 = (v) => String(v).padStart(2, "0");
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+
+/* legibility from the bottom, as on the What's New cards */
+const Shade = () => (
+  <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
+);
 
 const MainProduct = () => {
+  const reducedPref = useReducedMotion();
+  const reduced = !!reducedPref;
+
+  const track = useRef(null);
+  const stage = useRef(null);
+  const row = useRef(null);
+  const parallax = useRef([]);
+  const geoRef = useRef(null);
+  const reducedRef = useRef(reduced);
+  reducedRef.current = reduced;
+
+  const [geo, setGeo] = useState(null); // { vw, distance, cards: [{ left, width }] }
+  const [active, setActive] = useState(0);
+  const [near, setNear] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: ["start start", "end end"],
+  });
+
+  /* the row's place for progress p, and everything that follows from it */
+  const update = useCallback((p) => {
+    const g = geoRef.current;
+    if (!g || reducedRef.current || !row.current) return;
+    const x = -p * g.distance;
+    row.current.style.transform = `translate3d(${x}px, 0, 0)`;
+
+    /* each card's photo drifts inside its frame, by how far the card is from
+       the middle of the screen, never past the photo's spare width; the
+       nearest card sets the counter */
+    const mid = g.vw / 2 - x;
+    let best = 0;
+    let bestOff = Infinity;
+    g.cards.forEach((c, i) => {
+      const off = c.left + c.width / 2 - mid;
+      const el = parallax.current[i];
+      const lim = c.width * 0.08;
+      if (el) el.style.transform = `translate3d(${clamp(-off * 0.06, -lim, lim)}px, 0, 0)`;
+      if (Math.abs(off) < bestOff) {
+        bestOff = Math.abs(off);
+        best = i;
+      }
+    });
+    setActive((a) => (a === best ? a : best));
+  }, []);
+
+  useMotionValueEvent(scrollYProgress, "change", update);
+
+  /* the index: scroll the page (or, with reduced motion, the row) until
+     card i sits where the pitch starts */
+  const jumpTo = useCallback((i) => {
+    const g = geoRef.current;
+    const r = row.current;
+    const t = track.current;
+    if (!g || !r || !t || !g.cards[i]) return;
+    const left = g.cards[i].left - (parseFloat(getComputedStyle(r).paddingLeft) || 0);
+    if (reducedRef.current) {
+      r.scrollTo({ left, behavior: "smooth" });
+      return;
+    }
+    const p = clamp(left / Math.max(g.distance, 1), 0, 1);
+    const top = t.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + p * (t.offsetHeight - window.innerHeight), behavior: "smooth" });
+  }, []);
+
+  /* how far the row travels, and where each card sits in it */
+  useEffect(() => {
+    const r = row.current;
+    const s = stage.current;
+    if (!r || !s) return;
+    const measure = () => {
+      const g = {
+        vw: s.clientWidth,
+        distance: Math.max(r.offsetWidth - s.clientWidth, 0),
+        cards: [...r.querySelectorAll("[data-card]")].map((el) => ({
+          left: el.offsetLeft,
+          width: el.offsetWidth,
+        })),
+      };
+      geoRef.current = g;
+      setGeo(g);
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(r);
+    ro.observe(s);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (reduced) {
+      if (row.current) row.current.style.transform = "";
+      parallax.current.forEach((el) => el && (el.style.transform = ""));
+      return;
+    }
+    update(scrollYProgress.get());
+  }, [geo, reduced, update, scrollYProgress]);
+
+  /* the cards' photos load as the section comes near, not as each slides in */
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "1200px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const card =
+    "group relative isolate flex h-full max-h-[640px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[28px] bg-black text-white";
+
+  /* a photo filling its card, a little wider than the card so it can drift */
+  const photo = (i, src, alt, pos, sizes) => (
+    <div
+      ref={(el) => {
+        parallax.current[i] = el;
+      }}
+      className="absolute inset-y-0 -inset-x-[9%] -z-10 will-change-transform"
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        loading={near ? "eager" : "lazy"}
+        sizes={sizes}
+        style={{ objectPosition: pos }}
+        className="object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+      />
+    </div>
+  );
+
   return (
-    <section className="relative w-full py-14 md:py-20">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
-        {/* ================= HEADER ================= */}
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-80px" }}
-          className="flex flex-wrap items-end justify-between gap-8"
+    <section aria-labelledby="proptech-title" className="relative w-full">
+      {/* the track sets how long the row holds the screen: one screen, plus
+          however far the row has to travel */}
+      <div
+        ref={track}
+        className="relative"
+        style={
+          reduced
+            ? undefined
+            : { height: geo ? `calc(100svh + ${geo.distance}px)` : "100svh" }
+        }
+      >
+        <div
+          ref={stage}
+          className={`flex flex-col overflow-clip ${
+            reduced ? "relative py-14 md:py-20" : "sticky top-0 h-[100svh] pb-[116px] pt-10 md:pt-14"
+          }`}
         >
-          <motion.div variants={item} className="max-w-[680px]">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-lumen px-1.5 text-[11px] font-bold tracking-wide text-lumen-foreground">
-                03
-              </span>
-              <span className="section-label">Visualization</span>
-              <span className="hidden h-px max-w-[120px] flex-1 bg-border sm:block" />
-              <span className="rounded-full border border-border px-3 py-1 text-[11px] text-muted-foreground">
-                Mapping · Tours · 3D
-              </span>
-            </div>
-
-            <h2
-              className="mt-4 text-[26px] font-bold leading-[1.08] text-foreground sm:text-[32px] md:text-[38px]"
-              style={{ ...DISPLAY, letterSpacing: "-0.04em" }}
-            >
-              Transforming real estate with
-              <br />
-              <em className="lumen-mark font-normal italic">cutting-edge</em>{" "}
-              visualization.
-            </h2>
-          </motion.div>
-
-          <motion.p
-            variants={item}
-            className="max-w-[340px] text-[15.5px] leading-[1.55] text-muted-foreground"
+          {/* ================= the row ================= */}
+          <div
+            ref={row}
+            className={`relative flex w-max items-center gap-4 px-4 md:gap-5 md:px-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))] ${
+              reduced
+                ? "h-[640px] w-auto snap-x snap-mandatory overflow-x-auto pb-4"
+                : "min-h-0 flex-1 will-change-transform"
+            }`}
           >
-            One map-driven surface — plots, floor plans, renders and live
-            routing — so prospects qualify themselves before the first call.
-          </motion.p>
-        </motion.div>
+            {/* the pitch. From md up it is as tall as the cards: heading
+                and copy along their tops, the index of cards along
+                their bottoms, level with the cards' captions. On phones it is
+                one block. */}
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.7, ease: EASE }}
+              className="flex w-[84vw] shrink-0 snap-start flex-col justify-center self-center pr-2 sm:w-[60vw] md:h-full md:max-h-[640px] md:w-[44vw] md:justify-between md:py-8 md:pr-10 lg:w-[420px] xl:w-[460px]"
+            >
+              <div>
+                <span className="text-[12px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                  PropTech
+                </span>
+                <h2
+                  id="proptech-title"
+                  className="mt-4 text-[30px] font-bold leading-[1.08] text-foreground sm:text-[38px] lg:text-[44px]"
+                  style={{ ...DISPLAY, letterSpacing: "-0.04em" }}
+                >
+                  Transforming real estate with{" "}
+                  <span className={`${displayThinItalic.className} whitespace-nowrap tracking-[-0.03em] text-foreground/80`}>
+                    next-gen PropTech.
+                  </span>
+                </h2>
+                <p className="mt-5 max-w-[380px] text-[15px] leading-[1.65] text-muted-foreground [@media(max-height:820px)]:mt-3">
+                  One platform for developers and brokers, so buyers explore,
+                  shortlist and enquire before they ever visit the site.
+                </p>
+              </div>
 
-        {/* ================= VIDEO — full width, as before ================= */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
-          className="mt-8 md:mt-10"
-        >
-          <div className="relative overflow-hidden rounded-[22px] border border-border shadow-lg shadow-black/5">
-            <div className="aspect-[16/8]">
-              <video
-                src="/img.mp4"
-                className="size-full object-cover"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              />
-            </div>
+              {/* the index of cards; the one in view stays dark, the
+                  others step back */}
+              <nav aria-label="PropTech capabilities" className="mt-8 md:mt-6">
+                <ol className="border-t border-border">
+                  {INDEX.map(({ title }, i) => {
+                    const on = active === i;
+                    return (
+                      <li key={title}>
+                        <button
+                          type="button"
+                          onClick={() => jumpTo(i)}
+                          aria-current={on ? "true" : undefined}
+                          className={`group/ix flex w-full items-center gap-4 border-b py-2.5 text-left text-[14px] font-semibold transition-colors duration-300 [@media(max-height:820px)]:py-1.5 ${
+                            on
+                              ? "border-foreground text-foreground"
+                              : "border-border text-foreground/40 hover:text-foreground"
+                          }`}
+                        >
+                          <span className="w-6 shrink-0 text-[12px] tabular-nums tracking-[0.16em]">
+                            {pad2(i + 1)}
+                          </span>
+                          <span className="flex-1">{title}</span>
+                          <ArrowRight className="size-4 shrink-0 transition-transform duration-300 group-hover/ix:translate-x-1" />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
+            </motion.div>
 
-            <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-2 rounded-full bg-black/70 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur">
-              <span className="lumen-pulse size-1.5 rounded-full bg-lumen" />
-              Live preview
-            </span>
+            {/* the capabilities */}
+            {SLIDES.map(({ title, description, image, size }, i) => (
+              <article key={title} data-card className={`${card} ${size.box}`}>
+                {photo(i, image.src, image.alt, image.pos, size.sizes)}
+                <Shade />
+
+                <div className="p-6 sm:p-8">
+                  <span className="text-[12px] font-semibold tabular-nums tracking-[0.16em] text-white/60">
+                    {pad2(i + 1)}
+                  </span>
+                  <h3
+                    className="mt-2 text-[24px] font-bold leading-[1.08] sm:text-[28px]"
+                    style={{ ...DISPLAY, letterSpacing: "-0.035em" }}
+                  >
+                    {title}
+                  </h3>
+                  <p className="mt-3 max-w-[380px] text-[14px] leading-relaxed text-white/75">
+                    {description}
+                  </p>
+                </div>
+              </article>
+            ))}
+
+            {/* the closing card: everything on one platform */}
+            <article
+              data-card
+              className={`${card} w-[92vw] sm:w-[80vw] lg:w-[860px] xl:w-[900px]`}
+            >
+              {photo(
+                SLIDES.length,
+                CLOSING.src,
+                CLOSING.alt,
+                CLOSING.pos,
+                "(max-width: 1024px) 96vw, 1060px",
+              )}
+              <Shade />
+
+              <div className="flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                  <span className="text-[12px] font-semibold tabular-nums tracking-[0.16em] text-white/60">
+                    {pad2(TOTAL)}
+                  </span>
+                  <h3
+                    className="mt-2 text-[26px] font-bold leading-[1.05] sm:text-[34px] lg:text-[38px]"
+                    style={{ ...DISPLAY, letterSpacing: "-0.04em" }}
+                  >
+                    One platform for{" "}
+                    <span className={`${displayThinItalic.className} tracking-[-0.03em] text-white/80`}>
+                      every launch.
+                    </span>
+                  </h3>
+                </div>
+                <Link
+                  href="/contact-us"
+                  className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-lumen px-5 py-2.5 text-[14px] font-semibold text-lumen-foreground transition-colors hover:bg-lumen/90"
+                >
+                  Book a demo
+                  <ArrowUpRight className="size-4" />
+                </Link>
+              </div>
+            </article>
           </div>
 
-          <p className="mt-3 text-center text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-            Interactive visualization • Image mapping • 360° tours • 3D walkthroughs
-          </p>
-        </motion.div>
-
-        {/* ================= FEATURE CARDS ================= */}
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-60px" }}
-          className="mt-10 grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:mt-12 lg:grid-cols-4"
-        >
-          {features.map(({ icon: Icon, title, description }) => (
-            <motion.div
-              key={title}
-              variants={item}
-              whileHover={{ y: -4 }}
-              transition={{ type: "spring", stiffness: 220, damping: 18 }}
-              className="rounded-[20px] border border-border px-6 pb-[30px] pt-[26px] transition-colors duration-200 hover:border-foreground"
-            >
-              <div className="flex size-11 items-center justify-center rounded-[13px] bg-lumen">
-                <Icon className="size-[21px] text-lumen-foreground" />
-              </div>
-              <h3
-                className="mb-2 mt-5 text-[18px] font-semibold text-foreground"
-                style={DISPLAY}
-              >
-                {title}
-              </h3>
-              <p className="text-[14px] leading-[1.5] text-muted-foreground">
-                {description}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* ================= EXPERIENCE + MEDIA ================= */}
-        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_1fr]">
-          {/* LEFT — dark panel */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            className="flex flex-col rounded-[22px] bg-foreground p-7 text-background sm:p-10"
-          >
-            <div
-              className="text-[12px] font-semibold uppercase tracking-[.14em] text-lumen"
-              style={DISPLAY}
-            >
-              Inside the experience
-            </div>
-            <h3
-              className="mb-6 mt-3 text-[26px] font-semibold text-background"
-              style={DISPLAY}
-            >
-              What your buyers can do
-            </h3>
-
-            <div className="grid grid-cols-1 gap-x-[30px] gap-y-4 sm:grid-cols-2">
-              {buyerActions.map((action) => (
-                <div
-                  key={action}
-                  className="flex items-start gap-3 text-[14.5px] leading-[1.4] text-background/85"
-                >
-                  <span className="mt-0.5 flex size-[19px] shrink-0 items-center justify-center rounded-full bg-lumen">
-                    <Check
-                      className="size-[11px] text-lumen-foreground"
-                      strokeWidth={3}
-                    />
-                  </span>
-                  {action}
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-auto flex flex-wrap gap-x-[34px] gap-y-5 border-t border-background/10 pt-6">
-              {quickStats.map(({ icon: Icon, label, sub }) => (
-                <div key={label} className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-background/15">
-                    <Icon className="size-4 text-lumen" />
-                  </span>
-                  <div>
-                    <div
-                      className="text-[15px] font-bold text-background"
-                      style={DISPLAY}
-                    >
-                      {label}
-                    </div>
-                    <div className="text-[12.5px] text-background/55">
-                      {sub}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* RIGHT — media + product card */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
-            className="flex flex-col rounded-[22px] border border-border p-3.5"
-          >
-            <div className="relative h-[230px] overflow-hidden rounded-[14px]">
-              <Image
-                src="/inter.webp"
-                alt="Interactive map UI preview"
-                fill
-                className="object-cover"
-                sizes="(max-width:1024px) 100vw, 45vw"
-              />
-
-              {/* doc's pulsing plot markers */}
-              <div className="pointer-events-none absolute inset-0">
-                {hotspots.map((h) => (
-                  <span
-                    key={`${h.top}-${h.left}`}
-                    className="lumen-pulse absolute size-3.5 rounded-full bg-lumen shadow-[0_0_0_5px_rgba(200,246,60,.35)]"
-                    style={{
-                      top: h.top,
-                      left: h.left,
-                      animationDelay: h.delay,
-                    }}
-                  />
-                ))}
-              </div>
-
-              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-foreground/80 px-2.5 py-1.5 text-[11px] font-semibold text-background backdrop-blur">
-                <span className="size-1.5 rounded-full bg-lumen" />
-                Live preview
+          {/* ================= the counter and hairline ================= */}
+          {!reduced && (
+            <div className="mx-auto mt-6 flex w-full max-w-7xl items-center gap-5 px-4 md:px-8">
+              <span className="text-[12px] font-medium tabular-nums text-foreground">
+                {pad2(active + 1)}
+                <span className="text-muted-foreground"> / {pad2(TOTAL)}</span>
               </span>
-            </div>
-
-            <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
-              <div className="flex items-center gap-3">
-                <div className="flex size-[38px] shrink-0 items-center justify-center rounded-[11px] bg-lumen">
-                  <Map className="size-[19px] text-lumen-foreground" />
-                </div>
-                <div>
-                  <div
-                    className="text-[16px] font-semibold text-foreground"
-                    style={DISPLAY}
-                  >
-                    Interactive map UI
-                  </div>
-                  <div className="text-[12.5px] text-muted-foreground">
-                    Tap plots · hotspots · navigation
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex gap-2">
-                {["Plot focus", "Visual", "Layers"].map((chip) => (
-                  <span
-                    key={chip}
-                    className="flex-1 rounded-[10px] border border-border py-2.5 text-center text-[12.5px] text-foreground/75"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-
-              <p className="mb-[18px] mt-4 text-[13.5px] leading-[1.5] text-muted-foreground">
-                Reduce back-and-forth by showing plot info, floor plans,
-                renders and CTAs inside one clean, map-driven experience.
-              </p>
-
-              <div className="mt-auto flex flex-wrap gap-2.5">
-                <Button
-                  asChild
-                  className="group h-auto rounded-full bg-foreground py-2.5 pl-5 pr-2.5 text-[14px] font-semibold text-background hover:bg-foreground/90"
-                >
-                  <Link href="/contact-us">
-                    Talk to us
-                    <span className="ml-2 flex size-[26px] items-center justify-center rounded-full bg-lumen transition-transform duration-200 group-hover:translate-x-0.5">
-                      <ArrowUpRight className="size-3.5 text-lumen-foreground" />
-                    </span>
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-auto rounded-full border-border px-5 py-[11px] text-[14px] font-semibold hover:bg-foreground hover:text-background"
-                >
-                  <Link href="/portfolio">View work</Link>
-                </Button>
+              <div className="relative h-px flex-1 bg-border">
+                <motion.div
+                  className="absolute inset-0 origin-left bg-foreground"
+                  style={{ scaleX: scrollYProgress }}
+                />
               </div>
             </div>
-          </motion.div>
+          )}
         </div>
       </div>
     </section>

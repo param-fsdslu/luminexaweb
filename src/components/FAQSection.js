@@ -63,7 +63,9 @@ const FAQS = [
   },
 ];
 
-const FAQSection = () => (
+/* `labelled`: the "07 FAQ" label row above the title. The /faq page keeps it;
+   the home page, whose sections carry no labels, turns it off. */
+const FAQSection = ({ labelled = true }) => (
   <section id="faq" className="relative w-full overflow-hidden py-20 md:py-28">
     {/* background, consistent with the other homepage sections */}
     <div className="absolute inset-0 -z-10 bg-background" />
@@ -80,9 +82,10 @@ const FAQSection = () => (
 
     <div className="mx-auto max-w-7xl px-4 md:px-8">
       <SectionHeader
-        index="07"
-        label="FAQ"
-        title="Frequently asked questions"
+        index={labelled ? "07" : undefined}
+        label={labelled ? "FAQ" : undefined}
+        title="Frequently asked"
+        italic="questions."
         description="Timelines, pricing, security and support — answered plainly."
         className="max-w-3xl"
       />

@@ -53,8 +53,8 @@ const projects = [
     summary:
       "Explore high-rise apartments and villa communities in 3D, preview interior choices, and discover routes through the development.",
     services: ["3D Immersive", "Interior Customization", "Project Routing"],
-    image: "/3d.jpg",
-    href: "/services/3d-visualization/digital-twin",
+    image: "/assets/immersive/3d-immersive.webp",
+    href: "/services/3d-visualization",
     linkLabel: "Explore the experience",
   },
   {

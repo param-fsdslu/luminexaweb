@@ -350,6 +350,15 @@
   animation: loader-bar linear forwards;
 }
 
+/* Bare "scroll down" arrow (360 tour hero) — slow drift with a soft fade */
+@keyframes scroll-cue {
+  0%, 100% { transform: translateY(0);    opacity: 0.7; }
+  50%      { transform: translateY(10px); opacity: 1;   }
+}
+.scroll-cue {
+  animation: scroll-cue 1.6s ease-in-out infinite;
+}
+
 /* Respect users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -359,7 +368,8 @@
   .lumen-pulse,
   .lp-kenburns,
   .lp-sheen::after,
-  .animate-in {
+  .animate-in,
+  .scroll-cue {
     animation: none !important;
   }
   .logo-reveal [style*="animation:lx"] {
@@ -457,6 +467,36 @@
   height: auto;
   border-radius: 12px;
 }
+.blog-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.blog-body th,
+.blog-body td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.75rem 1rem 0.75rem 0;
+  border-bottom: 1px solid rgba(17, 19, 21, 0.09);
+}
+.blog-body th {
+  font-family: var(--im-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--im-deep, #4d7a0f);
+  border-bottom-color: rgba(17, 19, 21, 0.22);
+}
+.blog-body td:first-child {
+  width: 40%;
+  color: var(--im-ink, #111315);
+  font-weight: 600;
+}
+.blog-body tr:last-child td {
+  border-bottom: 0;
+}
 @media (min-width: 768px) {
   .blog-body {
     font-size: 17px;
@@ -497,6 +537,47 @@
 
 @media (prefers-reduced-motion: reduce) {
   .word-rise.is-revealing > span {
+    animation: none;
+  }
+}
+
+/* ── Home hero ─────────────────────────────────────────────────────────────
+   Plain CSS on load (no JS-driven initial opacity), so the copy can never be
+   left invisible: `hero-rise` for the intro, `hero-fade` restarted per scene
+   for the caption (the element is re-keyed on each scene change). */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-fade {
+  animation: hero-fade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-fade {
     animation: none;
   }
 }

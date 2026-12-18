@@ -1,22 +1,41 @@
 import nexar from './nexar';
 import mapping from './mapping';
-import virtualtour from './virtualtour.js';
 import webdevelopment from './webdevelopment';
-import visualization from './visualization';
+import immersive3d, { SEO as immersive3dSeo } from './immersive3d';
 import nexai from'./nexai';
 import crmerpdevelopment from'./crmerpdevelopment';
 import customweb from './customweb.js';
+import { indiaSeo } from './seoIndia';
+import { faqs as virtualTourFaqs } from './virtualTourFaqs';
 
 
 const services = [
   {
     slug: "mapping",
     title: "Mapping",
-    seo: {
-      title: "Plot Mapping & Drone Mapping Services in India | Luminexa",
+    seo: indiaSeo({
+      title: "Plot & Drone Mapping Services in Bangalore & India | Luminexa",
       description:
-        "Interactive plot mapping, drone surveys and GIS visualization for real estate developers, land owners and construction teams across India.",
-    },
+        "Interactive plot mapping, drone surveys and GIS visualization for real estate developers, land owners and construction teams in Bangalore and across India.",
+      serviceName: "Plot Mapping & Drone Mapping Services",
+      serviceTypes: ["Plot mapping", "Drone mapping", "GIS mapping"],
+      core: [
+        "plot mapping",
+        "interactive plot mapping",
+        "plot layout mapping",
+        "clickable master plan",
+        "real estate plot mapping software",
+        "image mapping for real estate",
+        "drone mapping services",
+        "drone survey services",
+        "land survey drone",
+        "GIS mapping services",
+        "GIS mapping company",
+      ],
+      primary: "plot mapping",
+      secondary: "drone mapping services",
+      bangalore: ["drone survey Bangalore", "GIS mapping Bangalore"],
+    }),
     description: "Accurate mapping solutions including land mapping, drone surveys & GIS visualizations.",
     image: "/map.png",
     overview: `
@@ -45,11 +64,30 @@ const services = [
   {
     slug: "augmented-reality",
     title: "nexAR",
-    seo: {
-      title: "nexAR: Browser-Based AR (WebAR) Solutions | Luminexa",
+    seo: indiaSeo({
+      title: "nexAR: WebAR & AR Solutions in Bangalore & India | Luminexa",
       description:
-        "Browser-based augmented reality for brands, real estate, events and education. Launch WebAR campaigns that work on any phone, with no app to install.",
-    },
+        "Browser-based augmented reality for brands, real estate, events and education in Bangalore and across India. WebAR that works on any phone, no app needed.",
+      serviceName: "WebAR & Augmented Reality Solutions",
+      serviceTypes: ["WebAR", "Augmented reality", "AR marketing"],
+      core: [
+        "WebAR",
+        "web AR solutions",
+        "browser-based AR",
+        "augmented reality company",
+        "augmented reality solutions",
+        "AR without app",
+        "AR marketing campaigns",
+        "AR for real estate",
+        "AR for events",
+        "AR for education",
+        "AR product visualization",
+        "nexAR",
+      ],
+      primary: "augmented reality company",
+      secondary: "WebAR",
+      bangalore: ["AR development company Bangalore"],
+    }),
     description: "Immersive augmented reality solutions for brands, education, events, and marketing.",
     image: "/nexar.jpg",
     overview: `
@@ -79,11 +117,28 @@ const services = [
   {
     slug: "360-virtual-tour",
     title: "360 Virtual Tour ",
-    seo: {
-      title: "360° Virtual Tours for Real Estate & Resorts | Luminexa",
+    seo: indiaSeo({
+      title: "360° Virtual Tour Services in Bangalore & India | Luminexa",
       description:
-        "360°, drone and 3D-rendered virtual tours with hotspots, navigation and branding. Let buyers and guests explore properties remotely, from any device.",
-    },
+        "360° virtual tours with hotspots, navigation and branding for real estate, hotels and resorts in Bangalore and across India. Explore remotely on any device.",
+      serviceName: "360° Virtual Tour Services",
+      serviceTypes: ["360 virtual tour", "Real estate virtual tour", "Hospitality virtual tour"],
+      core: [
+        "360 virtual tour",
+        "360 degree virtual tour",
+        "virtual tour services",
+        "virtual tour company",
+        "360 virtual tour for real estate",
+        "real estate virtual tour",
+        "360 property tour",
+        "hotel virtual tour",
+        "resort virtual tour",
+        "interactive virtual tour with hotspots",
+      ],
+      primary: "360 virtual tour",
+      secondary: "virtual tour company",
+      bangalore: ["360 virtual tour services Bangalore"],
+    }),
     description: "Immersive 360° virtual experiences for real estate, hotels, resorts, and showrooms.",
     image: "/three.png",
     overview: `
@@ -103,20 +158,42 @@ const services = [
       "Educational campus tours"
     ],
     label: "360 VT | VR | Interactive 360 VT",
+    // Rendered on the page and emitted as FAQPage schema by the route.
+    faqs: virtualTourFaqs,
     icon: "Camera",
     color: "#111111",
-    subServices: virtualtour
+    // No sub-pages: the 360 tour is one bespoke page. The old sub-pages
+    // (360-tour, drone-tour, 3d-rendered-tour) redirect to it from
+    // next.config.mjs; their content is still in src/data/virtualtour.js.
+    subServices: []
   },
 
   // ---------------------- Artificial Intelligence ----------------------
   {
     slug: "artificial-intelligence",
     title: "AI - Artificial Intelligence",
-    seo: {
-      title: "AI Agents, Chatbots & Automation Services | Luminexa",
+    seo: indiaSeo({
+      title: "AI Agents, Chatbots & Automation in Bangalore & India | Luminexa",
       description:
-        "Custom AI agents, chatbots and n8n workflow automation that take repetitive work off your sales and support teams. Built for businesses across India.",
-    },
+        "Custom AI agents, chatbots and n8n automation that take repetitive work off your sales and support teams. Built in Bangalore for businesses across India.",
+      serviceName: "AI Agents, Chatbots & Automation",
+      serviceTypes: ["AI agent development", "AI chatbot development", "Workflow automation"],
+      core: [
+        "AI agents",
+        "AI agent development",
+        "AI chatbot development",
+        "AI chatbot for business",
+        "WhatsApp chatbot",
+        "AI automation services",
+        "AI integration services",
+        "business process automation",
+        "n8n automation",
+        "n8n workflow automation",
+      ],
+      primary: "AI development company",
+      secondary: "AI chatbot development",
+      bangalore: ["AI automation Bangalore"],
+    }),
     description: "AI agents, automation, data analytics and business intelligence solutions.",
     image: "/ai.png",
     overview: `
@@ -145,11 +222,31 @@ const services = [
   {
     slug: "crm-erp",
     title: "CRM | ERP System Development",
-    seo: {
-      title: "Custom CRM & ERP Development Company in India | Luminexa",
+    seo: indiaSeo({
+      title: "Custom CRM & ERP Development in Bangalore & India | Luminexa",
       description:
-        "Custom CRM and ERP software built around your workflow: lead management, sales automation, inventory, billing, HR and live dashboards in one system.",
-    },
+        "Custom CRM and ERP web apps built around your workflow, with role-based access, call and AI integration, for businesses in Bangalore and across India.",
+      serviceName: "Custom CRM & ERP Development",
+      serviceTypes: ["CRM development", "ERP development", "Business software integration"],
+      core: [
+        "custom CRM development",
+        "custom ERP development",
+        "CRM software development",
+        "ERP software development",
+        "custom CRM web app",
+        "custom ERP web app",
+        "role-based CRM",
+        "CRM with call integration",
+        "CRM with AI integration",
+        "real estate CRM",
+        "manufacturing ERP",
+        "education ERP",
+        "healthcare ERP",
+      ],
+      primary: "CRM development company",
+      secondary: "ERP software development",
+      bangalore: ["custom CRM Bangalore", "ERP software company in Bangalore"],
+    }),
     description: "Custom CRM, ERP, dashboards, workflow systems, and enterprise applications.",
     image: "/crm.jpg",
     overview: `
@@ -175,24 +272,23 @@ const services = [
     subServices: crmerpdevelopment
   },
 
-  // ---------------------- 3D Visualization ----------------------
+  // ---------------------- 3D Immersive ----------------------
+  // Formerly "3D Visualization"; the slug is unchanged so existing links keep working.
+  // Page copy, SEO keywords and served cities live in ./immersive3d.js. The old
+  // digital-twin and 3d-walkthroughs sub-pages redirect here (next.config.mjs).
   {
     slug: "3d-visualization",
-    title: "3D Visualization",
-    seo: {
-      title: "3D Visualization & Digital Twins for Real Estate | Luminexa",
-      description:
-        "Interactive 3D digital twins and cinematic walkthroughs that let buyers explore apartments, villas and amenities before construction is complete.",
-    },
-    description: "Real estate 3D immersive experiences and 3D walkthroughs that bring properties, interiors, and amenities to life.",
-    image: "/3d.jpg",
+    title: "3D Immersive",
+    seo: immersive3dSeo,
+    description: "3D immersive experiences and digital twins that bring properties, interiors, and amenities to life.",
+    image: "/assets/immersive/3d-immersive.webp",
     overview: `
-      <p>Help buyers explore your development with interactive 3D immersive experiences and realistic 3D walkthroughs.
+      <p>Help buyers explore your development with interactive 3D immersive experiences.
       Showcase homes, commercial spaces, landscaping, and amenities for project launches and property sales.</p>
     `,
     features: [
       { title: "3D Immersive", description: "Interactive project exploration with building, floor, and unit information." },
-      { title: "3D Walkthrough", description: "Cinematic views of interiors, exteriors, landscaping, and amenities." }
+      { title: "Inventory & bookings", description: "Live unit availability, site visit slots, and booking payments in one experience." }
     ],
     applications: [
       "Residential project launches",
@@ -200,21 +296,38 @@ const services = [
       "Commercial property presentations",
       "Interior, exterior, and amenity showcases"
     ],
-    label: "3D Visualization",
+    label: "3D Immersive",
     icon: "Cube",
     color: "#111111",
-    subServices: visualization
+    /* Rendered on the page and emitted as FAQPage JSON-LD by the route. */
+    faqs: immersive3d.faqs.items,
   },
 
   // ---------------------- Website & App Development ----------------------
   {
     slug: "website-app-development",
     title: "Website & App Development",
-    seo: {
-      title: "Website & Mobile App Development Company | Luminexa",
+    seo: indiaSeo({
+      title: "Website & Mobile App Development Company in Bangalore | Luminexa",
       description:
-        "Fast, modern websites, Android and iOS apps and e-commerce stores, designed and built in-house for businesses across India, from launch to scale.",
-    },
+        "Fast, modern websites, Android and iOS apps and e-commerce stores, designed and built in-house in Bangalore for businesses across India, from launch to scale.",
+      serviceName: "Website & Mobile App Development",
+      serviceTypes: ["Website development", "Mobile app development", "E-commerce development"],
+      core: [
+        "website development company",
+        "web development company",
+        "website design and development",
+        "mobile app development company",
+        "Android app development",
+        "iOS app development",
+        "e-commerce website development",
+        "Next.js development",
+        "full-stack development",
+      ],
+      primary: "website development company",
+      secondary: "app development company",
+      bangalore: ["web design company Bangalore"],
+    }),
     description: "Custom websites, mobile apps, e-commerce stores, and full-stack platforms.",
     image: "/web.jpg",
     overview: `
@@ -243,11 +356,27 @@ const services = [
   {
     slug: "custom-web-application",
     title: "Custom Web Application",
-    seo: {
-      title: "Custom Web Application Development | Luminexa",
+    seo: indiaSeo({
+      title: "Custom Web App Development Company in Bangalore | Luminexa",
       description:
-        "Web apps built around how your business works: role-based dashboards, client portals, industry software and internal automation tools.",
-    },
+        "Custom web apps built around how your business works: dashboards, client portals, industry software and internal tools, in Bangalore and across India.",
+      serviceName: "Custom Web Application Development",
+      serviceTypes: ["Custom web application development", "Client portal development", "Internal tools development"],
+      core: [
+        "custom web application development",
+        "custom web app development",
+        "web application development company",
+        "custom software development",
+        "client portal development",
+        "custom dashboard development",
+        "internal tools development",
+        "business automation software",
+        "industry-specific software",
+        "SaaS development",
+      ],
+      primary: "custom web application development",
+      secondary: "custom software development",
+    }),
     description: "Tailor-made web applications to match unique business workflows.",
     image: "/cus.jpg",
     overview: `

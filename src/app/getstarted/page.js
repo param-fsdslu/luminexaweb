@@ -80,7 +80,6 @@ const EnquiryForm = () => {
     company: "",
     designation: "",
     solutionType: "",
-    budget: "",
     /* Dial code and national number are tracked separately — see PhoneField. */
     country: DEFAULT_COUNTRY,
     mobile: "",
@@ -165,7 +164,9 @@ const EnquiryForm = () => {
 
       await addDoc(collection(db, "leads"), {
         assignedTo: "",
-        budget: formData.budget.trim(),
+        /* The form no longer asks for a budget; the field stays, blank like
+           the others below, so every lead keeps the shape the CRM reads. */
+        budget: "",
         businessCategory: "",
         companyAddress: "",
         companyName: formData.company.trim(),
@@ -211,7 +212,6 @@ const EnquiryForm = () => {
         company: "",
         designation: "",
         solutionType: "",
-        budget: "",
         country: DEFAULT_COUNTRY,
         mobile: "",
         email: "",
@@ -508,20 +508,8 @@ const EnquiryForm = () => {
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-[13px] font-medium text-foreground">
-                      Budget
-                    </label>
-                    <Input
-                      name="budget"
-                      value={formData.budget}
-                      onChange={handleChange}
-                      placeholder="e.g. ₹50,000 - ₹2,00,000"
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
+                  {/* full width: it has the row to itself, above the phone */}
+                  <div className="space-y-1.5 sm:col-span-2">
                     <label className="text-[13px] font-medium text-foreground">
                       Email ID <span className="text-destructive">*</span>
                     </label>

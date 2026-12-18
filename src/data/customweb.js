@@ -5,6 +5,8 @@
  * link to these subSlugs, so keep them in sync with CONTENT.modules in
  * src/components/services/CustomWebAppPage.js.
  */
+
+import { localKeywords } from "./seoIndia";
 const customweb = [
   {
     subSlug: "custom-dashboards",
@@ -13,6 +15,7 @@ const customweb = [
       title: "Custom Dashboards & Client Portals | Luminexa",
       description:
         "Role-based dashboards and secure client, partner and admin portals that put the right numbers and actions in front of each user.",
+      keywords: localKeywords(["custom dashboard development", "client portal development", "partner portal development", "admin portal development"], "client portal development"),
     },
     shortTitle: "Role-Based Dashboards",
     label: "Interfaces",
@@ -97,6 +100,7 @@ const customweb = [
       title: "Industry-Specific Software Development | Luminexa",
       description:
         "Software tailored to how your sector works, for real estate, retail, education and more, instead of forcing your team into generic tools.",
+      keywords: localKeywords(["industry-specific software", "custom software for real estate", "custom software for education", "vertical software development"], "custom software development"),
     },
     shortTitle: "Sector-Specific Applications",
     label: "Verticals",
@@ -181,6 +185,7 @@ const customweb = [
       title: "Internal Tools & Business Automation | Luminexa",
       description:
         "Internal tools that end re-typing and spreadsheet juggling: automated approvals, data sync and integrations between the systems you already use.",
+      keywords: localKeywords(["internal tools development", "business automation software", "approval workflow software", "data sync integration"], "internal tools development"),
     },
     shortTitle: "Back-Office Tools",
     label: "Operations",

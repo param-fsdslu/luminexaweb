@@ -1,105 +1,198 @@
 "use client";
 
-import React from "react";
-import EditorialServicePage from "./editorial/EditorialServicePage";
+/**
+ * 3D Immersive (/services/3d-visualization).
+ *
+ * Copy lives in src/data/immersive3d.js (the server route reads SEO and FAQs from
+ * there too). The shared editorial shell renders the standard sections; the
+ * page-specific ones (platform, interiors, routing, devices, locations) are built
+ * here with the same primitives and slotted in through `extraSections`.
+ */
 
-// Keep capability links in sync with src/data/visualization.js.
-const CONTENT = {
-  headline: ["Bring your property", "vision to life."],
-  subcopy: "Bring apartments and villa communities to life with 3D Immersive experiences and cinematic walkthroughs. Help buyers explore homes, personalize interiors, and navigate the development before they visit the site.",
-  tags: ["3D Immersive Experiences", "3D Walkthroughs", "Interior & Exterior Views", "Amenities & Landscapes", "Property Sales Experiences"],
-  stats: [
-    { value: "3D", label: "Explore the complete development" },
-    { value: "Inside", label: "Discover layouts, finishes, and spaces" },
-    { value: "Online", label: "Present your project to remote buyers" },
-  ],
-  overview: {
-    note: "Your project, clearly presented.",
-    title: "Help buyers picture their future property.",
-    html: `
-      <p>Give buyers a clear sense of your development, from the arrival experience and landscaped surroundings to the layout and character of each home. Our 3D visualization brings architectural plans to life for residential communities, villas, apartments, and commercial properties.</p>
-      <p>Cinematic walkthroughs showcase interiors, exteriors, and shared amenities. Interactive 3D immersive experiences let visitors explore the master plan, navigate buildings and floors, and view property information in one connected experience.</p>
-      <p>Created from your project drawings, design references, and approved specifications, these experiences support project launches, sales presentations, and online property discovery.</p>
-    `,
+import React from "react";
+import Image from "next/image";
+import { Laptop, Smartphone, Tablet } from "lucide-react";
+import EditorialServicePage from "./editorial/EditorialServicePage";
+import { Mono, NumberedGrid, Reveal, SectionIntro as Intro } from "./editorial/shell";
+import CONTENT from "@/data/immersive3d";
+import { CITIES } from "@/data/seoIndia";
+
+const DEVICE_ICONS = { laptop: Laptop, tablet: Tablet, mobile: Smartphone };
+
+const Footnote = ({ children }) => (
+  <p className="mt-6 border-t border-[var(--im-line)] pt-5 text-sm leading-[1.6] text-[var(--im-dim)]">
+    {children}
+  </p>
+);
+
+const { platform, customization, routing, compatibility, locations } = CONTENT;
+
+const EXTRA_SECTIONS = [
+  {
+    id: "platform",
+    after: "modules",
+    label: platform.label,
+    note: platform.note,
+    title: platform.title,
+    body: (
+      <>
+        <Intro title={platform.title} description={platform.description} />
+        <NumberedGrid items={platform.items} className="mt-8 md:mt-10" />
+      </>
+    ),
   },
-  modules: {
-    columns: 2,
-    label: "Capabilities",
-    itemLabel: "Capability",
-    note: "Two ways to experience your project.",
-    title: "3D Immersive & 3D Walkthrough",
-    hrefBase: "/services/3d-visualization",
-    items: [
-      { subSlug: "digital-twin", title: "3D Immersive", description: "Showcase your complete real estate project in 3D. Give your sales team one experience for presenting high-rise apartments, villas, amenities, interior options, and project routes.", image: "/immersive-3d-aerial.webp" },
-      { subSlug: "3d-walkthroughs", title: "3D Walkthrough", description: "A guided journey through your property, showcasing architecture, interiors, landscaping, and lifestyle amenities with realistic materials and lighting.", image: "/3d.jpg" },
-    ],
+  {
+    id: "interiors",
+    after: "modules",
+    label: customization.label,
+    note: customization.note,
+    title: customization.title,
+    body: (
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
+        <Reveal className="min-w-0">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-[var(--im-line-strong)] lg:aspect-auto lg:h-full lg:min-h-[420px]">
+            <Image
+              src={customization.image}
+              alt={customization.imageAlt}
+              fill
+              sizes="(max-width: 1023px) 100vw, 460px"
+              className="object-cover object-[65%_center]"
+            />
+          </div>
+        </Reveal>
+        <div className="min-w-0">
+          <Intro title={customization.title} description={customization.description} />
+          <div className="mt-7 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            {customization.options.map((option) => (
+              <div key={option.title} className="min-w-0 border-t border-[var(--im-line-strong)] pt-4">
+                <h3 className="font-[family-name:var(--im-display)] text-base font-semibold text-[var(--im-ink)]">
+                  {option.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-[1.6] text-[var(--im-muted)]">{option.description}</p>
+              </div>
+            ))}
+          </div>
+          <Footnote>{customization.footnote}</Footnote>
+        </div>
+      </div>
+    ),
   },
-  benefits: {
-    note: "Designed for property decisions.",
-    title: "Make every presentation more meaningful.",
-    items: [
-      "Help buyers understand room layouts, scale, and the flow between spaces.",
-      "Showcase the architecture, finishes, and amenities that define your project.",
-      "Give remote buyers a convenient way to explore the development.",
-      "Support sales conversations with clear visual context for each property.",
-      "Keep property availability aligned with your connected inventory system.",
-      "Create consistent visuals for launches, listings, and sales presentations.",
-    ],
+  {
+    id: "routing",
+    after: "modules",
+    label: routing.label,
+    note: routing.note,
+    title: routing.title,
+    body: (
+      <>
+        <Intro title={routing.title} description={routing.description} />
+        <Reveal className="mt-8 md:mt-10">
+          <div className="overflow-hidden rounded-xl border border-[var(--im-line-strong)]">
+            <Image
+              src={routing.image}
+              alt={routing.imageAlt}
+              width={routing.imageWidth}
+              height={routing.imageHeight}
+              sizes="(max-width: 768px) 100vw, 960px"
+              className="h-auto w-full"
+            />
+          </div>
+        </Reveal>
+        <ol className="mt-8 grid gap-5 md:mt-10 md:grid-cols-3 md:gap-7">
+          {routing.steps.map((step, i) => (
+            <li
+              key={step.title}
+              className="min-w-0 pt-3.5 md:pt-5"
+              style={{ borderTop: `2px solid ${i === 0 ? "var(--lumen)" : "rgba(17,19,21,0.18)"}` }}
+            >
+              <Mono className={`text-[10px] md:text-[11px] ${i === 0 ? "text-[var(--im-deep)]" : "text-[var(--im-dim)]"}`}>
+                Step {String(i + 1).padStart(2, "0")}
+              </Mono>
+              <h3 className="mt-2 font-[family-name:var(--im-display)] text-lg font-semibold text-[var(--im-ink)] md:mt-3">
+                {step.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-[1.6] text-[var(--im-muted)] md:mt-2.5 md:text-[15px]">
+                {step.description}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <Footnote>{routing.footnote}</Footnote>
+      </>
+    ),
   },
-  useCases: {
-    note: "From first launch to site visits.",
-    title: "Built around your real estate project.",
-    items: [
-      { title: "Residential launches", description: "Introduce apartments, villas, and gated communities before construction is complete." },
-      { title: "Master plan exploration", description: "Show how buildings, roads, green spaces, and amenities fit together." },
-      { title: "Interior presentations", description: "Present room layouts, material palettes, and furnishing concepts." },
-      { title: "Unit discovery", description: "Help buyers explore towers, floors, and property options in context." },
-      { title: "Commercial properties", description: "Present offices, retail spaces, access points, and shared facilities." },
-      { title: "Sales galleries & websites", description: "Bring an engaging property experience to sales meetings and online enquiries." },
-    ],
+  {
+    id: "devices",
+    after: "modules",
+    label: compatibility.label,
+    note: compatibility.note,
+    title: compatibility.title,
+    body: (
+      <>
+        <Intro title={compatibility.title} description={compatibility.description} />
+        <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-3 md:gap-5">
+          {compatibility.devices.map((device) => {
+            const Icon = DEVICE_ICONS[device.key];
+            return (
+              <article
+                key={device.key}
+                className="min-w-0 rounded-xl border border-[var(--im-line-strong)] bg-[var(--im-panel)] p-5 md:p-6"
+              >
+                <Icon className="size-6 text-[var(--im-deep)]" aria-hidden="true" />
+                <h3 className="mt-4 font-[family-name:var(--im-display)] text-lg font-semibold text-[var(--im-ink)]">
+                  {device.title}
+                </h3>
+                <p className="mt-2 text-sm leading-[1.6] text-[var(--im-muted)] md:text-[15px]">
+                  {device.description}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {compatibility.highlights.map((item) => (
+            <Mono
+              key={item}
+              className="rounded border border-[var(--im-line-strong)] px-2.5 py-1.5 text-[11px] text-[var(--im-muted)] md:text-xs"
+            >
+              {item}
+            </Mono>
+          ))}
+        </div>
+      </>
+    ),
   },
-  process: {
-    note: "From drawings to a property experience.",
-    title: "Your vision, developed in three steps.",
-    steps: [
-      { step: "01", title: "Understand your project", description: "Review your plans, elevations, master plan, and design references. Agree on the spaces, buyer journey, and presentation formats to include." },
-      { step: "02", title: "Build & refine the experience", description: "Develop the 3D environment, materials, landscaping, and lighting. Review key views together and add navigation and property data for 3D immersive experiences." },
-      { step: "03", title: "Prepare for launch", description: "Deliver the agreed walkthrough films, still renders, or interactive experience for your website and sales presentations, with guidance for your team." },
-    ],
-    technologies: ["Unreal Engine", "Blender", "3ds Max", "V-Ray", "Three.js", "React Three Fiber", "IFC / BIM"],
-    deliverables: [
-      "3D project environment based on approved designs",
-      "Interior, exterior, landscape, and amenity views",
-      "Walkthrough films and still renders as scoped",
-      "Interactive 3D immersive experience with project navigation as scoped",
-      "Floor and unit information with agreed inventory integration",
-      "Launch assets and handover guidance for your team",
-    ],
+  {
+    id: "locations",
+    after: "useCases",
+    label: locations.label,
+    note: locations.note,
+    title: locations.title,
+    body: (
+      <>
+        <Intro title={locations.title} description={locations.description} />
+        <ul className="mt-8 flex flex-wrap gap-2" aria-label="Cities we serve">
+          {CITIES.map((city) => (
+            <li key={city.name}>
+              <Mono className="block rounded border border-[var(--im-line-strong)] px-2.5 py-1.5 text-[11px] text-[#262A2E] md:text-xs">
+                {city.alternateName && city.name === "Bengaluru"
+                  ? `${city.name} (${city.alternateName})`
+                  : city.name}
+              </Mono>
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
   },
-  faqs: {
-    note: "Planning your property experience.",
-    title: "Common questions.",
-    items: [
-      { question: "Which is right for our project: a 3D immersive experience or a walkthrough?", answer: "A walkthrough takes buyers on a curated journey through your property. A 3D immersive experience lets them explore the development interactively and view project or unit information. We can scope either experience or combine both for your sales journey." },
-      { question: "Can you visualize a project before construction starts?", answer: "Yes. We can build the experience from architectural drawings, 3D models, and design references. Proposed finishes, landscaping, and amenities are reviewed with your team so the presentation reflects the approved design intent." },
-      { question: "What do you need to get started?", answer: "Share your master plan, floor plans, elevations, available CAD or BIM models, and references for materials and landscaping. We will review the available information and identify anything else needed for the agreed scope." },
-      { question: "Can a 3D immersive experience show unit availability?", answer: "Yes. Where your CRM or inventory system supports integration, unit information can be connected to the model. The fields, refresh frequency, and access requirements are agreed during scoping." },
-      { question: "Where can we use the experience?", answer: "Walkthrough films and stills can support project websites, property listings, presentations, and launch campaigns. Interactive 3D immersive experiences can be prepared for browsers and sales gallery displays, with the target devices agreed at the start." },
-      { question: "How long will the project take?", answer: "The schedule depends on the size of the development, available design files, level of detail, and integrations. After reviewing your brief, we provide a delivery plan with review stages and launch milestones." },
-    ],
-  },
-  cta: {
-    title: "Bring your real estate project to life.",
-    description: "Share your plans and launch goals. We will help shape a 3D experience that presents your property clearly and supports your sales team.",
-    primaryText: "Discuss your project",
-    primaryLink: "/contact-us",
-    secondaryText: "View portfolio",
-    secondaryLink: "/portfolio",
-  },
-};
+];
 
 const ThreeDVisualizationPage = ({ service }) => (
-  <EditorialServicePage content={CONTENT} breadcrumb={service?.title?.trim() || "3D Visualization"} />
+  <EditorialServicePage
+    content={CONTENT}
+    extraSections={EXTRA_SECTIONS}
+    breadcrumb={service?.title?.trim() || "3D Immersive"}
+  />
 );
 
 export default ThreeDVisualizationPage;

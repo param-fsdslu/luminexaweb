@@ -30,7 +30,6 @@ import {
 } from "lucide-react";
 import services from "@/data/serviceData";
 import ImageMappingPage from "@/components/services/ImageMappingPage";
-import ThreeDImmersivePage from "@/components/services/ThreeDImmersivePage";
 import SectionHeader from "@/components/motion/SectionHeader";
 import Marquee from "@/components/motion/Marquee";
 import Counter from "@/components/motion/Counter";
@@ -185,10 +184,6 @@ const SubServiceDetails = () => {
   }
 
   /* sub-services with a bespoke layout opt out of the generic template */
-  if (slug === "3d-visualization" && subSlug === "digital-twin") {
-    return <ThreeDImmersivePage subService={subService} />;
-  }
-
   if (slug === "mapping" && subSlug === "image-mapping") {
     return <ImageMappingPage service={service} subService={subService} />;
   }
