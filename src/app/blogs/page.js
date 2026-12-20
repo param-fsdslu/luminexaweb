@@ -309,11 +309,11 @@ const BlogPage = ({ limit, showNewsletter = true }) => {
 
 /* Compact card used by the homepage preview. */
 /* Homepage preview card: a tall card filled edge to edge by the post's image,
-   with just its title laid over the bottom on a dark fade, like the What's New
-   and PropTech cards. */
+   with its title and a two-line description laid over the bottom on a dark
+   fade, like the What's New and PropTech cards. */
 const PostCard = ({ post }) => (
   <Link href={`/blogs/${post.slug}`} className="group block h-full">
-    <article className="relative isolate flex h-[420px] flex-col justify-end overflow-hidden rounded-[22px] bg-black text-white sm:rounded-[28px] md:h-[460px] lg:h-[500px]">
+    <article className="relative isolate flex h-[420px] flex-col justify-end overflow-hidden rounded-xl bg-black text-white sm:rounded-2xl md:h-[460px] lg:h-[500px]">
       <Image
         src={post.image || "/placeholder.jpg"}
         alt={post.imageAlt || post.title}
@@ -321,7 +321,7 @@ const PostCard = ({ post }) => (
         sizes="(max-width: 768px) 100vw, 34vw"
         className="-z-10 object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
       />
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
       <span className="absolute right-5 top-5 grid size-10 place-items-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors group-hover:bg-lumen group-hover:text-lumen-foreground">
         <ArrowUpRight className="size-4" />
@@ -331,6 +331,11 @@ const PostCard = ({ post }) => (
         <h3 className="font-[family-name:var(--im-display)] text-[22px] font-semibold leading-tight text-white md:text-[24px]">
           {post.title}
         </h3>
+        {post.shortDescription ? (
+          <p className="mt-2.5 line-clamp-2 text-[14px] leading-[1.55] text-white/75 md:text-[15px]">
+            {post.shortDescription}
+          </p>
+        ) : null}
       </div>
     </article>
   </Link>

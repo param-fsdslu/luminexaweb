@@ -3,19 +3,15 @@
 /**
  * Home · process — "From brief to launch, one clear route."
  *
- * A clean white panel (inset like the hero's film frame) read as you scroll:
- *   - left, pinned on large screens: the heading, and a big solid counter for
- *     the step in focus ("03 / 06") over a six-part progress bar;
- *   - right: the six steps as editorial rows on a vertical rail, their titles
- *     a step below the section heading. The step crossing the middle of the
- *     screen is in focus (the others dim), the rail fills up to it, and its
- *     node lights lime: the only lime here (the panel itself is plain), with
- *     lines and the counter in ink.
+ * The heading on the left with its short line beside it, over the six
+ * delivery steps as cards, three to a row on large screens (two on tablets,
+ * one on phones). Each card has a large solid numeral, the step's title and
+ * tags, and a line of description. As the cards scroll up the screen, one of
+ * them at a time turns ink with a lime numeral, moving from 01 to 06, so the
+ * reader is walked through the route in order.
  *
- * Everything is driven from one scroll handler that reads positions directly,
- * so the content is always rendered and visible: nothing waits on an
- * IntersectionObserver or an animation frame to appear. Without JS the first
- * step is simply the one in focus.
+ * One scroll handler reads the grid's position and picks that card, so the
+ * steps are always rendered: without JS the first card is the ink one.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -69,47 +65,23 @@ const DISPLAY = {
 };
 
 const pad = (n) => String(n).padStart(2, "0");
+const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
 
-/* where, down the viewport, a step comes into focus */
-const FOCUS_LINE = 0.55;
+/* The ink card moves from the first step to the last while the grid passes
+   this line, measured down the viewport. */
+const FOCUS_LINE = 0.7;
 
 export default function WorkingSection() {
   const [active, setActive] = useState(0);
-  const listRef = useRef(null);
-  const railRef = useRef(null);
-  const fillRef = useRef(null);
-  const rowRefs = useRef([]);
-  const nodeRefs = useRef([]);
+  const gridRef = useRef(null);
 
-  /* Focus, rail length and rail fill, all from the rows' current positions. */
   const update = useCallback(() => {
-    const list = listRef.current;
-    const rail = railRef.current;
-    const fill = fillRef.current;
-    const nodes = nodeRefs.current;
-    if (!list || !rail || !fill || !nodes[0] || !nodes[steps.length - 1]) return;
-
-    const line = window.innerHeight * FOCUS_LINE;
-    let focus = 0;
-    rowRefs.current.forEach((row, i) => {
-      if (row && row.getBoundingClientRect().top < line) focus = i;
-    });
-    setActive(focus);
-
-    // the rail runs from the first node to the last one
-    const listTop = list.getBoundingClientRect().top;
-    const centre = (el) => {
-      const r = el.getBoundingClientRect();
-      return r.top + r.height / 2;
-    };
-    const start = centre(nodes[0]);
-    const length = centre(nodes[steps.length - 1]) - start;
-    for (const el of [rail, fill]) {
-      el.style.top = `${start - listTop}px`;
-      el.style.height = `${length}px`;
-    }
-    const filled = length > 0 ? Math.min(Math.max((line - start) / length, 0), 1) : 0;
-    fill.style.transform = `scaleY(${filled})`;
+    const grid = gridRef.current;
+    if (!grid) return;
+    const { top, height } = grid.getBoundingClientRect();
+    if (!height) return;
+    const p = clamp01((window.innerHeight * FOCUS_LINE - top) / height);
+    setActive(Math.min(steps.length - 1, Math.floor(p * steps.length)));
   }, []);
 
   useEffect(() => {
@@ -124,123 +96,72 @@ export default function WorkingSection() {
 
   return (
     <section className="w-full px-2 py-10 sm:px-3 md:px-4 md:py-14">
-      {/* `overflow-clip`, not `overflow-hidden`: a hidden overflow would make
-          this the scroll container and stop the left column from pinning */}
-      <div className="relative overflow-clip rounded-[22px] bg-white text-foreground sm:rounded-[28px]">
-        {/* Inside the 16px inset, max-w-[1248px] px-4 lands the content on the
-            home sections' max-w-7xl px-8 edge. */}
-        <div className="relative mx-auto max-w-[1248px] px-4 py-16 md:py-24 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          {/* ================= LEFT · pinned ================= */}
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <h2 className="text-[30px] font-bold leading-[1.08] sm:text-[38px] lg:text-[44px]" style={DISPLAY}>
-              From brief to launch,
-              <br />
-              <span className={`${displayThinItalic.className} tracking-[-0.03em] text-foreground/80`}>
-                one clear route.
-              </span>
-            </h2>
-            <p className="mt-5 max-w-[340px] text-[13.5px] leading-relaxed text-muted-foreground">
-              Six steps, one straight line. Every engagement runs the same
-              disciplined path — from the first workshop to continuous
-              optimization.
-            </p>
+      {/* Inside the 16px inset, max-w-[1248px] px-4 lands the content on the
+          home sections' max-w-7xl px-8 edge. */}
+      <div className="mx-auto max-w-[1248px] px-4 py-16 md:py-24">
+        {/* ================= heading ================= */}
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <h2 className="text-[30px] font-bold leading-[1.08] text-foreground sm:text-[38px] lg:text-[44px]" style={DISPLAY}>
+            From brief to launch,
+            <br />
+            <span className={`${displayThinItalic.className} tracking-[-0.03em] text-foreground/80`}>
+              one clear route.
+            </span>
+          </h2>
+          <p className="max-w-[400px] text-[14px] leading-relaxed text-muted-foreground lg:pb-1.5">
+            Six steps, one straight line. Every engagement runs the same
+            disciplined path, from the first workshop to continuous
+            optimization.
+          </p>
+        </div>
 
-            {/* counter for the step in focus */}
-            <div className="mt-14 hidden lg:block" aria-hidden>
-              <div className="flex items-end gap-4">
-                <div className="relative h-[168px] w-[230px] overflow-hidden">
-                  {steps.map((step, i) => (
-                    <span
-                      key={step.title}
-                      className={`absolute inset-x-0 bottom-0 text-[168px] font-extrabold leading-[0.8] text-foreground transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        i === active
-                          ? "translate-y-0 opacity-100"
-                          : i < active
-                            ? "-translate-y-10 opacity-0"
-                            : "translate-y-10 opacity-0"
-                      }`}
-                      style={{ ...DISPLAY, letterSpacing: "-0.06em" }}
-                    >
-                      {pad(i + 1)}
-                    </span>
-                  ))}
-                </div>
-                <div className="pb-2">
-                  <div className="text-[13px] font-semibold text-muted-foreground" style={DISPLAY}>
-                    / {pad(steps.length)}
-                  </div>
-                  <div className="mt-1 text-[18px] font-bold text-foreground" style={DISPLAY}>
-                    {steps[active].title}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-8 flex max-w-[340px] gap-1.5">
-                {steps.map((step, i) => (
+        {/* ================= the steps ================= */}
+        <ol ref={gridRef} className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mt-16 lg:grid-cols-3">
+          {steps.map((step, i) => {
+            const ink = i === active;
+            return (
+              <li
+                key={step.title}
+                className={`flex min-h-[240px] flex-col rounded-xl p-5 transition-colors duration-500 sm:min-h-[280px] sm:rounded-2xl sm:p-6 lg:min-h-[300px] lg:p-7 ${
+                  ink ? "bg-foreground text-white" : "bg-secondary text-foreground"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-4">
                   <span
-                    key={step.title}
-                    className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${
-                      i <= active ? "bg-foreground" : "bg-foreground/12"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ================= RIGHT · the route ================= */}
-          <ol ref={listRef} className="relative mt-12 lg:mt-0">
-            {/* rail, and its fill (both placed by `update`) */}
-            <span ref={railRef} aria-hidden className="absolute left-[10px] w-[2px] rounded-full bg-foreground/10" />
-            <span
-              ref={fillRef}
-              aria-hidden
-              className="absolute left-[10px] w-[2px] origin-top rounded-full bg-foreground"
-              style={{ transform: "scaleY(0)" }}
-            />
-
-            {steps.map((step, i) => {
-              const state = i === active ? "focus" : i < active ? "done" : "next";
-              return (
-                <li
-                  key={step.title}
-                  ref={(el) => {
-                    rowRefs.current[i] = el;
-                  }}
-                  className={`relative py-10 pl-12 transition-opacity duration-500 md:py-14 md:pl-16 ${
-                    i > 0 ? "border-t border-foreground/[0.08]" : ""
-                  } ${state === "focus" ? "opacity-100" : "opacity-40 lg:opacity-30"}`}
-                >
-                  {/* node on the rail, level with the step label */}
-                  <span
-                    ref={(el) => {
-                      nodeRefs.current[i] = el;
-                    }}
                     aria-hidden
-                    className={`absolute left-[11px] top-[calc(2.5rem+8px)] size-[12px] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background-color,box-shadow] duration-500 md:top-[calc(3.5rem+8px)] ${
-                      state === "next"
-                        ? "bg-white shadow-[inset_0_0_0_2px_rgba(8,8,8,0.22)]"
-                        : state === "focus"
-                          ? "bg-lumen shadow-[0_0_0_7px_rgba(200,246,60,0.45)]"
-                          : "bg-foreground"
+                    className={`text-[48px] font-extrabold leading-[0.8] tabular-nums transition-colors duration-500 sm:text-[56px] lg:text-[64px] ${
+                      ink ? "text-lumen" : "text-foreground"
                     }`}
-                  />
+                    style={{ ...DISPLAY, letterSpacing: "-0.06em" }}
+                  >
+                    {pad(i + 1)}
+                  </span>
+                  <span
+                    className={`pt-0.5 text-right text-[12px] font-medium leading-snug transition-colors duration-500 ${
+                      ink ? "text-white/55" : "text-foreground/55"
+                    }`}
+                  >
+                    {step.tag}
+                  </span>
+                </div>
 
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[11px] font-semibold uppercase leading-4 tracking-[0.16em]">
-                    <span className="text-foreground">Step {pad(i + 1)}</span>
-                    <span className="text-muted-foreground">{step.tag}</span>
-                  </div>
-                  <h3 className="mt-3 text-[22px] font-bold leading-tight sm:text-[26px] lg:text-[30px]" style={DISPLAY}>
+                <div className="mt-auto pt-10">
+                  <h3 className="text-[22px] font-bold leading-tight sm:text-[24px] lg:text-[26px]" style={DISPLAY}>
+                    <span className="sr-only">Step {i + 1}: </span>
                     {step.title}
                   </h3>
-                  <p className="mt-4 max-w-[480px] text-[14px] leading-relaxed text-muted-foreground">
+                  <p
+                    className={`mt-3 max-w-[340px] text-[14px] leading-relaxed transition-colors duration-500 ${
+                      ink ? "text-white/70" : "text-muted-foreground"
+                    }`}
+                  >
                     {step.description}
                   </p>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

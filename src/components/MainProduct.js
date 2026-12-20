@@ -19,12 +19,10 @@
  * the same frame, fade and type as the What's New cards above it (rounded
  * 28px, black-to-clear gradient, white display title, softer white copy).
  * The only motion besides the slide is each photo drifting a little inside
- * its frame, for depth. The photos are in full colour. Under the row a
- * counter and a hairline track
- * progress.
+ * its frame, for depth. The photos are in full colour.
  *
  * Everything the scroll moves is set straight on the elements, not through
- * React state; only the counter changes state, once per card. With
+ * React state; only the index's active row changes state, once per card. With
  * prefers-reduced-motion nothing pins: the row is a plain horizontal scroller
  * with snap points.
  *
@@ -409,22 +407,6 @@ const MainProduct = () => {
               </div>
             </article>
           </div>
-
-          {/* ================= the counter and hairline ================= */}
-          {!reduced && (
-            <div className="mx-auto mt-6 flex w-full max-w-7xl items-center gap-5 px-4 md:px-8">
-              <span className="text-[12px] font-medium tabular-nums text-foreground">
-                {pad2(active + 1)}
-                <span className="text-muted-foreground"> / {pad2(TOTAL)}</span>
-              </span>
-              <div className="relative h-px flex-1 bg-border">
-                <motion.div
-                  className="absolute inset-0 origin-left bg-foreground"
-                  style={{ scaleX: scrollYProgress }}
-                />
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </section>
