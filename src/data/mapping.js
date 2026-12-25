@@ -5,7 +5,7 @@ const mapping = [
     subSlug: "image-mapping",
     title: "Image Mapping",
     seo: {
-      title: "Clickable Plot Layout Mapping for Real Estate | Luminexa",
+      title: "Interactive Plot Mapping & Master Plan Software | Luminexa",
       description:
         "Turn master plans into clickable layouts with live plot pricing, size and availability. Built for plotted developments, townships, villas and farmland.",
       keywords: localKeywords(["plot layout mapping", "clickable master plan", "interactive plot map", "real estate layout mapping", "plot availability map", "township layout mapping"], "plot mapping"),

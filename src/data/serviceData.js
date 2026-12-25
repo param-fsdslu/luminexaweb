@@ -14,7 +14,7 @@ const services = [
     slug: "mapping",
     title: "Mapping",
     seo: indiaSeo({
-      title: "Plot & Drone Mapping Services in Bangalore & India | Luminexa",
+      title: "Interactive Real Estate Mapping Solutions | Luminexa",
       description:
         "Interactive plot mapping, drone surveys and GIS visualization for real estate developers, land owners and construction teams in Bangalore and across India.",
       serviceName: "Plot Mapping & Drone Mapping Services",
@@ -65,7 +65,7 @@ const services = [
     slug: "augmented-reality",
     title: "nexAR",
     seo: indiaSeo({
-      title: "nexAR: WebAR & AR Solutions in Bangalore & India | Luminexa",
+      title: "AR & WebAR Development Company India | Luminexa",
       description:
         "Browser-based augmented reality for brands, real estate, events and education in Bangalore and across India. WebAR that works on any phone, no app needed.",
       serviceName: "WebAR & Augmented Reality Solutions",
@@ -118,7 +118,7 @@ const services = [
     slug: "360-virtual-tour",
     title: "360 Virtual Tour ",
     seo: indiaSeo({
-      title: "360° Virtual Tour Services in Bangalore & India | Luminexa",
+      title: "360° Virtual Tour Company in Bangalore, India | Luminexa",
       description:
         "360° virtual tours with hotspots, navigation and branding for real estate, hotels and resorts in Bangalore and across India. Explore remotely on any device.",
       serviceName: "360° Virtual Tour Services",
@@ -173,7 +173,7 @@ const services = [
     slug: "artificial-intelligence",
     title: "AI - Artificial Intelligence",
     seo: indiaSeo({
-      title: "AI Agents, Chatbots & Automation in Bangalore & India | Luminexa",
+      title: "AI & Intelligent Business Solutions | Luminexa",
       description:
         "Custom AI agents, chatbots and n8n automation that take repetitive work off your sales and support teams. Built in Bangalore for businesses across India.",
       serviceName: "AI Agents, Chatbots & Automation",

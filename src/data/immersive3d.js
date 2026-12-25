@@ -17,7 +17,7 @@ import { indiaSeo } from "./seoIndia";
 
 /* Cities, keyword patterns and areaServed are shared with every service: ./seoIndia.js */
 export const SEO = indiaSeo({
-  title: "3D Immersive Experiences in Bangalore & India | Luminexa",
+  title: "3D Immersive Real Estate Solutions India | Luminexa",
   description:
     "Interactive 3D immersive experiences and digital twins for developers in Bangalore, Mumbai, Pune, Hyderabad, Chennai, Delhi NCR and across India.",
   serviceName: "3D Immersive Experiences",

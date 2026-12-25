@@ -8,8 +8,7 @@
 import { notFound } from "next/navigation";
 import caseStudies from "@/data/caseStudyData";
 import CaseStudyArticle from "./CaseStudyArticle";
-
-const SITE = "https://luminexa.in";
+import { pageMetadata, jsonLd, breadcrumbSchema, SITE, ORGANIZATION_ID } from "@/lib/seo";
 
 const findStudy = (slug) => caseStudies.find((c) => c.slug === slug);
 
@@ -21,36 +20,21 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const study = findStudy(slug);
 
-  if (!study) return { title: "Case study not found | Luminexa" };
+  if (!study) return { title: "Case study not found | Luminexa", robots: { index: false } };
 
-  const title = study.seo?.title || `${study.title} | Luminexa Case Study`;
-  const description = study.seo?.description || study.shortDescription;
-  const url = `${SITE}/case-studies/${study.slug}`;
-  const image = study.coverImage;
-
-  return {
-    title,
-    description,
-    keywords: study.seo?.keywords,
-    alternates: { canonical: url },
+  return pageMetadata({
+    title: study.seo?.title || `${study.title} | Luminexa Case Study`,
+    description: study.seo?.description || study.shortDescription,
+    path: `/case-studies/${study.slug}`,
+    image: study.coverImage,
+    imageAlt: study.title,
+    type: "article",
     openGraph: {
-      type: "article",
-      url,
-      title,
-      description,
-      siteName: "Luminexa Technologies",
-      images: image ? [{ url: `${SITE}${image}`, alt: study.title }] : undefined,
       publishedTime: study.date,
       authors: study.author ? [study.author] : undefined,
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: image ? [`${SITE}${image}`] : undefined,
-    },
-  };
-};
+  });
+}
 
 const CaseStudyPage = async ({ params }) => {
   const { slug } = await params;
@@ -69,8 +53,9 @@ const CaseStudyPage = async ({ params }) => {
     author: { "@type": "Organization", name: study.author || "Luminexa Technologies" },
     publisher: {
       "@type": "Organization",
+      "@id": ORGANIZATION_ID,
       name: "Luminexa Technologies",
-      logo: { "@type": "ImageObject", url: `${SITE}/logo.png` },
+      logo: { "@type": "ImageObject", url: `${SITE}/logo3-icon.png` },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     datePublished: study.date,
@@ -78,9 +63,14 @@ const CaseStudyPage = async ({ params }) => {
 
   return (
     <>
+      <script {...jsonLd(schema)} />
       <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        {...jsonLd(
+          breadcrumbSchema([
+            { name: "Case Studies", path: "/case-studies" },
+            { name: study.title, path: `/case-studies/${study.slug}` },
+          ])
+        )}
       />
       <CaseStudyArticle
         study={study}

@@ -4,8 +4,10 @@
  * Built from the same data files the routes render, so a new service, sub-service,
  * blog post, case study or open role appears here without touching this file.
  *
- * Left out on purpose: /forgot-password, and the unlinked template pages /doc,
- * /api-reference and /guides. Closed roles (`active: false`) are left out too.
+ * Only canonical, indexable URLs belong here. Left out on purpose, and noindexed in
+ * their own metadata: /forgot-password, /portfolio (coming soon), /testimonials
+ * (placeholder content), and the unlinked template pages /doc, /api-reference and
+ * /guides. Closed roles (`active: false`) are left out too.
  */
 
 import services from "@/data/serviceData";
@@ -23,7 +25,6 @@ const STATIC_PAGES = [
   { path: "/case-studies", priority: 0.7 },
   { path: "/blogs", priority: 0.7 },
   { path: "/about-us", priority: 0.6 },
-  { path: "/portfolio", priority: 0.5 },
   { path: "/features", priority: 0.5 },
   { path: "/faq", priority: 0.5 },
   { path: "/careers", priority: 0.4 },

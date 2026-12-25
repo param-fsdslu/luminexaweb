@@ -16,7 +16,7 @@ const blogs = [
 
     /* Consumed by generateMetadata in src/app/blogs/[slug]/page.js */
     seo: {
-      title: "360° Virtual Tour Company in Bangalore, India | Luminexa",
+      title: "360° Virtual Tours: Types, Uses & Business Benefits | Luminexa",
       description:
         "Explore Luminexa's 360° virtual tour solutions in Bangalore, including aerial tours, property walkthroughs, VR experiences and interactive mapping.",
       keywords: [
@@ -484,6 +484,10 @@ const blogs = [
   title: "Redefining Real Estate with Digital Plot Mapping & AI",
   shortDescription:
     "Luminexa brings clarity to real estate with smart digital plot mapping powered by AI.",
+  seo: {
+    description:
+      "How interactive digital plot mapping with AI shows plot size, facing and access clearly, cutting repeat queries and helping real estate buyers decide faster.",
+  },
   fullDescription: `
   <div style="border-radius: 12px; color: rgb(0, 0, 0)"">
 
@@ -530,6 +534,10 @@ const blogs = [
   title: "Augmented Reality (nexAR): Bringing Static Images to Life",
   shortDescription:
     "Discover how AR image tracking transforms ordinary images...",
+  seo: {
+    description:
+      "How AR image tracking turns posters, brochures and packaging into interactive 3D and video, with uses in marketing, education, retail and events.",
+  },
   fullDescription: `
 <h2 style="font-size: 20px; font-weight: bold; margin-bottom: 10px; color: rgb(0, 0, 0)" ">What is Image Tracking in AR?</h2>
 <p style="font-size: 14px; line-height: 1.6; margin-bottom: 15px; color: rgb(0, 0, 0)">
@@ -565,6 +573,10 @@ As AR grows, image tracking will bridge the gap between print and digital. From 
   title: "AI Automation Agents: Revolutionizing Industries",
   shortDescription:
     "Discover how AI automation..",
+  seo: {
+    description:
+      "How AI automation agents learn, decide and act on their own, and where they help most: customer service, sales, operations and more. A guide from Luminexa.",
+  },
   fullDescription: `
 <h2 style="font-size: 24px; font-weight: bold; margin-bottom: 10px; color: rgb(0, 0, 0)">AI Automation Agents: The Future of Business</h2>
 <p style="font-size: 16px; line-height: 1.6; margin-bottom: 15px; color: rgb(0, 0, 0)">

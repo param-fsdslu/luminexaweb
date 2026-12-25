@@ -310,7 +310,12 @@ const SubServiceDetails = () => {
                 size="lg"
                 className="rounded-full h-11 px-6 text-sm font-semibold group bg-foreground text-background hover:bg-foreground/90 transition-all duration-200 shadow-md shadow-black/10"
               >
-                <Link href={subService.cta?.primaryLink || "/contact-us"}>
+                <Link
+                  href={subService.cta?.primaryLink || "/contact-us"}
+                  data-ga-event={
+                    /demo/i.test(subService.cta?.primaryText || "Book Demo") ? "click_book_demo" : "click_cta"
+                  }
+                >
                   {subService.cta?.primaryText || "Book Demo"}
                   <span className="ml-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-lumen text-lumen-foreground transition-transform duration-200 group-hover:translate-x-1">
                     <ArrowRight className="size-3.5" />

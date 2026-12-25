@@ -256,6 +256,7 @@ const BlogArticle = ({ post, related = [] }) => {
                 </p>
                 <Link
                   href={post.cta.href || "/contact-us"}
+                  data-ga-event="click_book_demo"
                   className={`${PRIMARY_BTN} mt-5 inline-flex items-center gap-2`}
                 >
                   Book a demo

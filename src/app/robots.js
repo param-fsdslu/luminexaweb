@@ -3,6 +3,11 @@
  *
  * The site previously had no robots.txt at all (the URL returned the 404 page), so
  * crawlers had no pointer to the sitemap.
+ *
+ * Only /api/ is blocked (JSON endpoints, nothing to index). Pages that should stay
+ * out of search results carry `noindex` in their metadata instead: a URL blocked
+ * here can't be crawled, so its noindex would never be seen. robots.txt is not
+ * access control; private areas need authentication.
  */
 
 const SITE = "https://luminexa.in";
@@ -12,7 +17,7 @@ export default function robots() {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/forgot-password"],
+      disallow: ["/api/"],
     },
     sitemap: `${SITE}/sitemap.xml`,
   };

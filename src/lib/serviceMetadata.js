@@ -5,15 +5,16 @@
  * and the sub-service files it imports), falling back to the record's own title and
  * description so a new service never ships the homepage's title again.
  *
- * Optional `seo` extras: `keywords` (meta keywords), and for the Service schema
- * `serviceName`, `serviceTypes` and `areaServed` ([{ name, alternateName? }] cities
- * in India). Services build these with indiaSeo() in src/data/seoIndia.js; sub-services
- * add keywords with localKeywords() and inherit their parent's areaServed. A
- * record-level `faqs` array is emitted as FAQPage schema — only set it where the
- * page actually renders those FAQs.
+ * Optional `seo` extras for the Service schema: `serviceName`, `serviceTypes` and
+ * `areaServed` ([{ name, alternateName? }] cities in India). Services build these
+ * with indiaSeo() in src/data/seoIndia.js; sub-services inherit their parent's
+ * areaServed. `seo.keywords` is not emitted (no meta keywords tag, see
+ * src/lib/seo.js); it is kept only as a copywriting note. A record-level `faqs`
+ * array is emitted as FAQPage schema — only set it where the page actually
+ * renders those FAQs.
  */
 
-const SITE = "https://luminexa.in";
+import { pageMetadata, breadcrumbSchema, SITE, ORGANIZATION_ID, POSTAL_ADDRESS } from "./seo";
 
 /* The first image path given. Don't check these on disk: an fs call on a path
    under process.cwd() makes Next copy the whole of /public into the server
@@ -24,46 +25,24 @@ const firstImage = (candidates) =>
 
 export function buildServiceMetadata({ record, urlPath, images }) {
   const name = String(record.title || "").trim();
-  const title = record.seo?.title || `${name} | Luminexa`;
-  const description = record.seo?.description || String(record.description || "").trim();
-  const url = `${SITE}${urlPath}`;
-  const image = firstImage(images);
 
-  return {
-    title,
-    description,
-    keywords: record.seo?.keywords?.length ? record.seo.keywords : undefined,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "website",
-      url,
-      title,
-      description,
-      siteName: "Luminexa Technologies",
-      images: image ? [{ url: `${SITE}${image}`, alt: name }] : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: image ? [`${SITE}${image}`] : undefined,
-    },
-  };
+  return pageMetadata({
+    title: record.seo?.title || `${name} | Luminexa`,
+    description: record.seo?.description || String(record.description || "").trim(),
+    path: urlPath,
+    image: firstImage(images),
+    imageAlt: name,
+  });
 }
 
-/* The business behind every service; mirrors the address on /contact-us. */
+/* The business behind every service: the homepage's Organization, by @id, with
+   enough inline for a parser that reads this page alone. */
 const PROVIDER = {
   "@type": "Organization",
+  "@id": ORGANIZATION_ID,
   name: "Luminexa Technologies",
-  url: SITE,
-  logo: `${SITE}/logo.png`,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "1st Stage Banashankari",
-    addressLocality: "Bengaluru",
-    addressRegion: "Karnataka",
-    addressCountry: "IN",
-  },
+  url: `${SITE}/`,
+  address: POSTAL_ADDRESS,
 };
 
 /**
@@ -102,20 +81,13 @@ export function buildServiceSchemas({ record, urlPath, images, parent }) {
     areaServed,
   };
 
-  const breadcrumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { name: "Services", item: `${SITE}/services` },
-      parent && {
-        name: String(parent.title || "").trim(),
-        item: `${SITE}/services/${parent.slug}`,
-      },
-      { name, item: url },
-    ]
-      .filter(Boolean)
-      .map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
-  };
+  const breadcrumbs = breadcrumbSchema(
+    [
+      { name: "Services", path: "/services" },
+      parent && { name: String(parent.title || "").trim(), path: `/services/${parent.slug}` },
+      { name, path: urlPath },
+    ].filter(Boolean)
+  );
 
   const faq = record.faqs?.length
     ? {

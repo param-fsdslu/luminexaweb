@@ -9,14 +9,18 @@
  * appended rather than replacing it, producing two <title> tags per page.
  *
  * Note there is deliberately no site-wide `alternates.canonical`: metadata is
- * inherited by child routes, so a root canonical would reapply the same bug. Pages
- * that need one (blog posts) declare their own.
+ * inherited by child routes, so a root canonical would reapply the same bug. Every
+ * public route declares its own through pageMetadata() in src/lib/seo.js.
+ *
+ * The Organization + WebSite JSON-LD is on the homepage (src/app/page.js); other
+ * pages' schema points at it by @id.
  */
 
 import { Geist, Geist_Mono, Space_Grotesk, Montserrat } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import SiteChrome from "./SiteChrome";
+import { SITE, SITE_NAME, LOCALE, DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 /* -------------------------------------------------------------------------- */
 /*  Fonts                                                                      */
@@ -51,56 +55,45 @@ const spaceGrotesk = Space_Grotesk({
 /* -------------------------------------------------------------------------- */
 /*  Metadata                                                                   */
 /* -------------------------------------------------------------------------- */
-const SITE_TITLE =
-  "Luminexa Technologies | AI-Driven Platforms, Mapping Systems, CRM & Immersive Experiences";
+/* Site-wide fallbacks only. Every public route sets its own title, description,
+   canonical and share card through pageMetadata() in src/lib/seo.js. */
+const SITE_TITLE = "Immersive Technology, 360° Virtual Tours & Mapping | Luminexa";
 const SITE_DESCRIPTION =
-  "Luminexa Technologies delivers AI-driven platforms, geospatial mapping systems, CRM solutions, 360 virtual tours, and immersive digital experiences. We build custom software that transforms real estate sales, brand engagement, and business operations.";
+  "Luminexa Technologies, Bangalore, specializes in 360° virtual tours, interactive real estate mapping, 3D immersive solutions, VR web apps and digital twins across India.";
 
 export const metadata = {
-  metadataBase: new URL("https://luminexa.in"),
+  metadataBase: new URL(SITE),
   /* Pages supply complete titles, so the template passes them through unchanged. */
   title: { default: SITE_TITLE, template: "%s" },
   description: SITE_DESCRIPTION,
-  keywords: [
-    "AI platforms",
-    "geospatial mapping",
-    "plot mapping software",
-    "real estate mapping",
-    "CRM solutions",
-    "sales automation",
-    "360 virtual tours",
-    "immersive experiences",
-    "WebAR",
-    "AR solutions",
-    "XR platforms",
-    "custom software development",
-    "digital transformation",
-    "Luminexa Technologies",
-    "nexMap AI",
-    "interactive mapping",
-    "real estate technology",
-    "AI sales tools",
-  ],
-  authors: [{ name: "Luminexa Technologies" }],
-  robots: { index: true, follow: true },
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME }],
+  /* index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1.
+     Noindexed routes replace this whole object with { index: false }. */
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+    "max-video-preview": -1,
+  },
+  /* No og:url here: a route that forgot its own Open Graph block would otherwise
+     claim to be the homepage. */
   openGraph: {
     type: "website",
-    siteName: "Luminexa Technologies",
+    siteName: SITE_NAME,
+    locale: LOCALE,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    url: "https://luminexa.in",
-    images: [{ url: "/preview.png", width: 1200, height: 630 }],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/preview.png"],
+    images: [DEFAULT_OG_IMAGE.url],
   },
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-  },
+  /* favicon.ico and apple-icon.png sit in src/app, so Next emits their tags. */
   appleWebApp: { capable: true, title: "Luminexa" },
 };
 
@@ -111,25 +104,12 @@ export const viewport = {
   themeColor: "#000000",
 };
 
-const ORGANIZATION_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Luminexa Technologies",
-  url: "https://luminexa.in",
-  logo: "https://luminexa.in/logo.png",
-  description: SITE_TITLE,
-  sameAs: [
-    "https://www.instagram.com/luminexa",
-    "https://www.linkedin.com/company/luminexa",
-  ],
-};
-
 /* -------------------------------------------------------------------------- */
 /*  Root Layout                                                                */
 /* -------------------------------------------------------------------------- */
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${montserrat.variable} ${spaceGrotesk.variable} antialiased`}
       >
@@ -147,11 +127,6 @@ export default function RootLayout({ children }) {
             gtag('config', 'G-3CM0LCLPFT');
           `}
         </Script>
-
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_SCHEMA) }}
-        />
       </body>
     </html>
   );

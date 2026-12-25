@@ -25,8 +25,9 @@
  *
  * Two taglines sit in the middle of the hero as slides whose words fade in and
  * out one by one as the reader scrolls; at the very top there is no text yet,
- * just the film and the scroll cue. The <h1> carries both taglines for screen
- * readers and search. With reduced motion the two simply stack, shown.
+ * just the film and the scroll cue. The taglines are aria-hidden; the <h1>'s
+ * accessible text (TITLE) says what Luminexa does, for screen readers and search.
+ * With reduced motion the two taglines simply stack, shown.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -88,7 +89,9 @@ const SLIDES = [
   { lines: ["Experience the Future", "Built by Luminexa"], accent: ["Luminexa"], from: 0.14, to: 0.4 },
   { lines: ["Building Beyond", "Boundaries."], accent: ["Boundaries."], from: 0.82, to: 1 },
 ];
-const TITLE = SLIDES.map((s) => s.lines.join(" ")).join(". ");
+/* The <h1>'s text for screen readers and search: what Luminexa does. The
+   taglines above are the visual (aria-hidden) layer of the same heading. */
+const TITLE = "Interactive Mapping, 360° Virtual Tours & Immersive Technology Solutions";
 /* each slide's words, in reading order, with the line each one sits on */
 const SLIDE_WORDS = SLIDES.map((s) =>
   s.lines.flatMap((text, line) =>

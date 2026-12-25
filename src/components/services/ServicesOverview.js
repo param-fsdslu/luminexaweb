@@ -59,16 +59,6 @@ const FILTERS = [
   { key: "systems", label: "Systems" },
 ];
 
-/* Services with a hand-built page — worth signalling in the index. */
-const BESPOKE = new Set([
-  "crm-erp",
-  "website-app-development",
-  "custom-web-application",
-  "artificial-intelligence",
-  "3d-visualization",
-  "360-virtual-tour",
-]);
-
 const subCountOf = (service) =>
   Array.isArray(service?.subServices) ? service.subServices.length : 0;
 
@@ -100,16 +90,9 @@ const IndexRow = ({ service, index, onEnter, isActive, innerRef }) => (
       </Mono>
 
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <h3 className="font-[family-name:var(--im-display)] text-[24px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--im-ink)] sm:text-[30px] md:text-[38px]">
-            {service.title?.trim()}
-          </h3>
-          {BESPOKE.has(service.slug) ? (
-            <Mono className="shrink-0 rounded bg-lumen px-2 py-1 text-[10px] uppercase tracking-[0.08em] text-lumen-foreground">
-              Live demo
-            </Mono>
-          ) : null}
-        </div>
+        <h3 className="font-[family-name:var(--im-display)] text-[24px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--im-ink)] sm:text-[30px] md:text-[38px]">
+          {service.title?.trim()}
+        </h3>
 
         <p className="mt-2 max-w-[560px] text-sm leading-[1.6] text-[var(--im-muted)] md:mt-2.5 md:text-[15px]">
           {service.description}

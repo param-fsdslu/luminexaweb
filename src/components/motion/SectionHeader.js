@@ -14,6 +14,8 @@
  *   description="..."     — optional sub copy
  *   align="left" | "center"
  *   dark                  — set true on dark sections
+ *   as="h1"               — heading level when the section is the page's own
+ *                           title (default h2; looks the same either way)
  * />
  *
  * IMPORTANT — why this does not use framer-motion for the reveal:
@@ -43,6 +45,7 @@ export default function SectionHeader({
   inline = false,
   align = "left",
   dark = false,
+  as: Heading = "h2",
   className = "",
 }) {
   const words = String(title || "").split(" ");
@@ -95,7 +98,7 @@ export default function SectionHeader({
       )}
 
       {/* word-by-word title reveal — visible first, animated second */}
-      <h2
+      <Heading
         ref={titleRef}
         className={`word-rise ${hasRow ? "mt-4" : ""} text-[30px] font-bold leading-[1.08] sm:text-[38px] lg:text-[44px] ${
           dark ? "text-white" : "text-foreground"
@@ -129,7 +132,7 @@ export default function SectionHeader({
             {i < italicWords.length - 1 ? " " : ""}
           </span>
         ))}
-      </h2>
+      </Heading>
 
       {description && (
         <p

@@ -275,7 +275,7 @@ const ServiceDetails = () => {
 
               <div className="mt-5 flex flex-wrap gap-3">
                 <Button asChild className="rounded-full px-5 h-9 text-[12px]">
-                  <Link href="/contact-us">
+                  <Link href="/contact-us" data-ga-event="click_book_demo">
                     Book a Demo
                     <ArrowUpRight className="size-4 ml-2" />
                   </Link>

@@ -321,8 +321,9 @@ export function startEngagementTracking() {
     current.maxScroll = Math.min(100, Math.max(current.maxScroll, depth));
   };
 
-  const onClick = () => {
+  const onClick = (e) => {
     if (current) current.clicks++;
+    trackContactClick(e);
   };
 
   // A backgrounded tab shouldn't accrue "time on page"
@@ -350,12 +351,64 @@ export function startEngagementTracking() {
   };
 }
 
+/* -------------------------------------------------------------------------- */
+/*  GA4 conversion events                                                      */
+/* -------------------------------------------------------------------------- */
+
+/** Send a GA4 event, if gtag has loaded (it may be blocked; that's fine). */
+export function gaEvent(name, params = {}) {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  window.gtag("event", name, { page_path: window.location.pathname, ...params });
+}
+
+/* Form conversions -> GA4's recommended `generate_lead`, told apart by form_name.
+   Mark generate_lead (and the click events below) as key events in GA4. */
+const GA_LEAD_FORMS = {
+  contact_form: "contact",
+  lead_form: "get_started",
+};
+
+/* Contact links, matched on click anywhere on the site. */
+const CONTACT_LINKS = [
+  { event: "click_call", test: (href) => href.startsWith("tel:") },
+  { event: "click_whatsapp", test: (href) => /(^whatsapp:|wa\.me\/|whatsapp\.com\/)/i.test(href) },
+  { event: "click_email", test: (href) => href.startsWith("mailto:") },
+];
+
+/** GA4 event for a click on a call / WhatsApp / email link, or on any element
+    tagged data-ga-event="<event name>" (the "Book a demo" buttons use
+    click_book_demo). GA4 only: these are not written to the CRM, which records
+    submitted forms. */
+function trackContactClick(e) {
+  const target = e.target instanceof Element ? e.target : null;
+  const tagged = target?.closest("[data-ga-event]");
+  if (tagged) {
+    gaEvent(tagged.getAttribute("data-ga-event"), {
+      link_url: (tagged.getAttribute("href") || "").split("?")[0] || undefined,
+      link_text: (tagged.textContent || "").trim().slice(0, 100),
+    });
+    return;
+  }
+  const link = target?.closest("a[href]");
+  if (!link) return;
+  const href = link.getAttribute("href") || "";
+  const match = CONTACT_LINKS.find((c) => c.test(href));
+  if (!match) return;
+  gaEvent(match.event, {
+    // the scheme and target only (no query string, e.g. a prefilled mail subject)
+    link_url: href.split("?")[0],
+    link_text: (link.textContent || "").trim().slice(0, 100),
+  });
+}
+
 /**
  * Attach a conversion (form submit, call click, …) to the current session, so
- * the CRM can show a lead alongside the journey that produced it.
+ * the CRM can show a lead alongside the journey that produced it. Form
+ * conversions are also sent to GA4 as `generate_lead`.
  */
 export function trackConversion(name, details = {}) {
   if (typeof window === "undefined") return;
+  if (GA_LEAD_FORMS[name]) gaEvent("generate_lead", { form_name: GA_LEAD_FORMS[name] });
   const { visitorId } = getVisitorId();
   const { sessionId } = getSessionId();
   send({
