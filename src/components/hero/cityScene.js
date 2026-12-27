@@ -619,6 +619,7 @@ export async function createCityScene(canvas, { small = false, progress = 0, sig
   scene.add(sky);
 
   const draco = new DRACOLoader().setDecoderPath("/draco/");
+  draco.preload(); // alongside the model, not after it
   let environment = null;
   let clouds = [];
   let shapes = null;

@@ -11,8 +11,9 @@ import React, { useEffect, useRef, useState } from "react";
  * The whole reveal is CSS-keyframe driven (see globals.css: lxIconMove /
  * lxIconSpin / lxLetterIn / lxSheen) and paced by the --dur variable.
  *
- * Hide/unmount is driven by setTimeout (not an exit animation) so it always
- * completes, and the fade is a plain CSS opacity transition.
+ * It never waits for the page's scripts: the overlay fades by itself in CSS
+ * (lxDone) once the reveal has played, however late they arrive. They then only
+ * remove it and give the scroll back.
  *
  * Colours are fixed to the light theme (mark on plain white) so the
  * reveal is always visible regardless of the device's system theme — the site
@@ -69,6 +70,8 @@ const REVEAL_SVG = `
    without them. */
 const WORDS = `
   <style>
+    .logo-reveal { animation:lxDone .3s linear calc(var(--dur,3.5s) + .08s) both }
+    @keyframes lxDone { to { opacity:0; visibility:hidden } }
     .logo-reveal > svg { animation:lxAside var(--dur,3.5s) both }
     .lx-side text { font-family:var(--font-display,"Montserrat",sans-serif); font-size:804px; font-weight:800; letter-spacing:-.03em; opacity:0; animation:lxPass calc(var(--dur,3.5s)*.0884) both }
     @keyframes lxAside {
@@ -92,7 +95,7 @@ const WORDS = `
 
 const REVEAL_HTML = REVEAL_SVG.replace("</svg>", WORDS);
 
-const Loader = ({ duration = 3500, endPause = 400 }) => {
+const Loader = ({ duration = 2200, endPause = 80 }) => {
   const [done, setDone] = useState(false);
   const overlayRef = useRef(null);
   const finishedRef = useRef(false);
@@ -115,7 +118,7 @@ const Loader = ({ duration = 3500, endPause = 400 }) => {
 
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
-      removeTimerRef.current = setTimeout(() => setDone(true), 500);
+      removeTimerRef.current = setTimeout(() => setDone(true), 350);
     }, endPause);
   };
 
@@ -123,9 +126,14 @@ const Loader = ({ duration = 3500, endPause = 400 }) => {
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
-    // Safety fallback only; the normal transition is triggered by the
-    // lxIconMove animationend event below.
-    const fallback = setTimeout(finishReveal, duration + 100);
+    // The reveal began with the page's HTML, so by now some of it, or all of it,
+    // has played: wait only for the rest. (Normally the lxIconMove animationend
+    // event below comes first.)
+    const reveal = overlayRef.current
+      ?.getAnimations?.({ subtree: true })
+      .find((animation) => animation.animationName === "lxIconMove");
+    const played = reveal ? Number(reveal.currentTime) || 0 : 0;
+    const fallback = setTimeout(finishReveal, Math.max(duration - played, 0) + 100);
 
     return () => {
       clearTimeout(fallback);
@@ -156,7 +164,7 @@ const Loader = ({ duration = 3500, endPause = 400 }) => {
       onAnimationEnd={(event) => {
         if (event.animationName === "lxIconMove") finishReveal();
       }}
-      className="logo-reveal fixed inset-0 z-[10000] flex items-center justify-center opacity-100 transition-opacity duration-500"
+      className="logo-reveal fixed inset-0 z-[10000] flex items-center justify-center opacity-100 transition-opacity duration-300"
       style={{
         background: "#ffffff",
         // Reveal variables consumed by the injected SVG animations.

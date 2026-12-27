@@ -22,9 +22,9 @@ const ITEMS = [
 ];
 
 const SHELL =
-  "rounded-full bg-white p-2 shadow-[0_2px_6px_rgba(0,0,0,0.05),0_14px_40px_-10px_rgba(0,0,0,0.22)]";
+  "rounded-full bg-white p-1.5 shadow-[0_2px_6px_rgba(0,0,0,0.05),0_14px_40px_-10px_rgba(0,0,0,0.22)] sm:p-2";
 const LINK =
-  "group flex h-11 items-center justify-center rounded-full text-[#0b0b0b] focus-visible:!outline-2 focus-visible:!outline-black sm:h-9";
+  "group relative flex h-9 items-center justify-center rounded-full text-[#0b0b0b] focus-visible:!outline-2 focus-visible:!outline-black max-sm:before:absolute max-sm:before:inset-x-0 max-sm:before:-inset-y-1.5";
 const GROW = "transition-transform duration-300 group-hover:scale-[1.18]";
 
 export default function Dock({ visible, isActive }) {
@@ -55,7 +55,7 @@ export default function Dock({ visible, isActive }) {
                 alt=""
                 width={56}
                 height={56}
-                className={`size-7 object-contain sm:size-6 ${GROW}`}
+                className={`size-[22px] object-contain sm:size-6 ${GROW}`}
               />
             </span>
           </Link>
@@ -65,7 +65,7 @@ export default function Dock({ visible, isActive }) {
             {ITEMS.map(({ href, label, icon: Icon }) => (
               <li key={href} className="flex-1 sm:flex-none">
                 <Link {...names(href, label)} className={`${LINK} sm:w-[68px]`}>
-                  <Icon aria-hidden strokeWidth={2.5} className={`size-6 sm:size-5 ${GROW}`} />
+                  <Icon aria-hidden strokeWidth={2.5} className={`size-[19px] sm:size-5 ${GROW}`} />
                 </Link>
               </li>
             ))}
@@ -74,7 +74,7 @@ export default function Dock({ visible, isActive }) {
                 <ArrowUpRight
                   aria-hidden
                   strokeWidth={2.8}
-                  className="size-5 transition-transform duration-300 sm:size-[18px] group-hover:rotate-45"
+                  className="size-[17px] transition-transform duration-300 sm:size-[18px] group-hover:rotate-45"
                 />
               </Link>
             </li>

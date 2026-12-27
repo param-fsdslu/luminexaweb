@@ -249,6 +249,7 @@ export async function createSkylineScene(canvas, { signal } = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 40, 8000);
   const draco = new DRACOLoader().setDecoderPath("/draco/");
+  draco.preload(); // alongside the model, not after it
   const release = () => {
     draco.dispose();
     scene.traverse((o) => {

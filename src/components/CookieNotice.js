@@ -74,7 +74,7 @@ export default function CookieNotice() {
       role="dialog"
       aria-labelledby="cookie-title"
       data-lenis-prevent
-      className="fixed inset-x-4 bottom-[calc(max(16px,env(safe-area-inset-bottom))+76px)] z-[9999] max-h-[calc(100svh-108px)] overflow-y-auto rounded-[22px] bg-white p-4 text-black shadow-[0_2px_6px_rgba(0,0,0,0.05),0_24px_70px_-16px_rgba(0,0,0,0.4)] sm:left-auto sm:right-6 sm:w-[330px] sm:p-5 xl:bottom-6"
+      className="fixed inset-x-4 bottom-[calc(max(16px,env(safe-area-inset-bottom))+64px)] z-[9999] max-h-[calc(100svh-108px)] overflow-y-auto rounded-[22px] bg-white p-4 text-black shadow-[0_2px_6px_rgba(0,0,0,0.05),0_24px_70px_-16px_rgba(0,0,0,0.4)] sm:bottom-[calc(max(16px,env(safe-area-inset-bottom))+68px)] sm:left-auto sm:right-6 sm:w-[330px] sm:p-5 xl:bottom-6"
     >
       <h2
         id="cookie-title"
