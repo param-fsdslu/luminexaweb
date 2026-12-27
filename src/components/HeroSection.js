@@ -27,6 +27,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { getImageProps } from "next/image";
+import { revealed } from "@/lib/revealed";
 
 const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -242,13 +243,21 @@ const HeroSection = () => {
     };
   }, [paintSlides, reducedMotion]);
 
-  /* Bring in the 3D scene once the page has settled; the poster stays if it
-     can't be shown. */
+  /* Bring in the 3D scene once the loading screen is over: building it takes the
+     processor for a moment, and the logo would stutter. Its files come meanwhile.
+     The poster stays if it can't be shown. */
   useEffect(() => {
     if (reducedMotion || navigator.connection?.saveData) return undefined;
     const abort = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
+        ["city.glb", "trees.bin", "cars.bin"].forEach((file) =>
+          fetch(`/assets/hero/city/${file}`, { priority: "low", signal: abort.signal })
+            .then((response) => response.arrayBuffer())
+            .catch(() => {})
+        );
+        await revealed;
+        if (abort.signal.aborted) return;
         const { createCityScene } = await import("./hero/cityScene");
         if (abort.signal.aborted || !canvasRef.current) return;
         const scene = await createCityScene(canvasRef.current, {
