@@ -1,10 +1,8 @@
 "use client";
 
 /**
- * The services overview, rendered in two variants:
- *
- *   variant="full"     the /services route — every service, with working filters.
- *   variant="preview"  the homepage section — a short pick plus a link through.
+ * The services overview: the /services route, every service, with working filters.
+ * (The home page has its own, ServicesPreview.js.)
  *
  * Structure is an editorial index rather than a card grid: numbered full-width rows
  * on the left, and from lg up a sticky preview panel on the right.
@@ -13,10 +11,6 @@
  * is crossing the upper third of the viewport as you scroll, and hovering or
  * focusing a row selects it immediately. Scroll tracking matters because most
  * visitors never hover a row on the way down the page.
- *
- * Previously this lived in src/app/services/page.js and was imported straight into
- * the homepage. It also rendered `slice(1, 4)`, so four of the eight services had
- * no route in from /services at all.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -25,7 +19,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import services from "@/data/serviceData";
-import { displayThinItalic } from "./displayFonts";
+import { SERVICE_NAMES } from "@/data/serviceNames";
 import {
   INNER,
   Mono,
@@ -46,7 +40,6 @@ const CATEGORY = {
   "3d-visualization": "immersive",
   "artificial-intelligence": "ai",
   "website-app-development": "web",
-  "custom-web-application": "web",
   "crm-erp": "systems",
 };
 
@@ -188,13 +181,16 @@ const PreviewPanel = ({ list, activeIndex }) => {
 
 /* ── page ────────────────────────────────────────────────────────────────── */
 
-const ServicesOverview = ({ variant = "full" }) => {
-  const isFull = variant === "full";
+const ServicesOverview = () => {
   const [active, setActive] = useState("all");
   const [activeIndex, setActiveIndex] = useState(0);
 
   const all = useMemo(
-    () => (services || []).map((s) => ({ ...s, category: CATEGORY[s.slug] || "all" })),
+    () =>
+      Object.keys(SERVICE_NAMES)
+        .map((slug) => services.find((s) => s.slug === slug))
+        .filter(Boolean)
+        .map((s) => ({ ...s, category: CATEGORY[s.slug] || "all" })),
     [],
   );
 
@@ -203,7 +199,7 @@ const ServicesOverview = ({ variant = "full" }) => {
     [active, all],
   );
 
-  const shown = isFull ? filtered : all.slice(0, 4);
+  const shown = filtered;
   const safeIndex = Math.min(activeIndex, Math.max(shown.length - 1, 0));
 
   /* Row nodes, rebuilt whenever the filter changes the list. */
@@ -218,8 +214,6 @@ const ServicesOverview = ({ variant = "full" }) => {
    * drives real window scrolling rather than transforming a wrapper.
    */
   useEffect(() => {
-    if (!isFull) return undefined;
-
     const nodes = rowRefs.current.slice(0, shown.length).filter(Boolean);
     if (!nodes.length) return undefined;
 
@@ -237,60 +231,13 @@ const ServicesOverview = ({ variant = "full" }) => {
 
     nodes.forEach((n) => observer.observe(n));
     return () => observer.disconnect();
-  }, [isFull, shown.length, active]);
+  }, [shown.length, active]);
 
   const selectFilter = (key) => {
     setActive(key);
     setActiveIndex(0);
     rowRefs.current = [];
   };
-
-  const Heading = isFull ? "h1" : "h2";
-
-  if (!isFull) {
-    /* ── HOMEPAGE PREVIEW ── */
-    return (
-      <section
-        id="services"
-        className={`border-y border-[var(--im-line)] bg-background font-[family-name:var(--im-body)] text-[var(--im-ink)] antialiased ${PAD} py-14 md:py-20`}
-        style={THEME}
-      >
-        <div className={INNER}>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="min-w-0">
-              <Heading className="max-w-[620px] font-[family-name:var(--im-display)] text-[30px] font-bold leading-[1.08] tracking-[-0.04em] sm:text-[38px] lg:text-[44px]">
-                Technology built
-                <br />
-                <span className={`${displayThinItalic.className} tracking-[-0.03em] text-foreground/80`}>
-                  for real-world impact.
-                </span>
-              </Heading>
-            </div>
-
-            <Link
-              href="/services"
-              className="group inline-flex shrink-0 items-center gap-1.5 border-b border-[var(--im-ink)] pb-1 text-[15px] font-medium text-[var(--im-ink)]"
-            >
-              All {all.length} services
-              <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-          </div>
-
-          <div className="mt-8 border-t border-[var(--im-line-strong)]">
-            {shown.map((service, i) => (
-              <IndexRow
-                key={service.slug}
-                service={service}
-                index={i}
-                isActive={safeIndex === i}
-                onEnter={() => setActiveIndex(i)}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   /* ── FULL /services PAGE ── */
   return (
@@ -308,7 +255,7 @@ const ServicesOverview = ({ variant = "full" }) => {
             Services
           </Mono>
 
-          <Heading className="mt-5 max-w-[900px] font-[family-name:var(--im-display)] text-[44px] font-bold leading-[1.0] tracking-[-0.03em] sm:text-[58px] md:mt-7 md:text-[68px] md:leading-[0.98] lg:text-[76px]">
+          <h1 className="mt-5 max-w-[900px] font-[family-name:var(--im-display)] text-[44px] font-bold leading-[1.0] tracking-[-0.03em] sm:text-[58px] md:mt-7 md:text-[68px] md:leading-[0.98] lg:text-[76px]">
             {["Technology Solutions ", "Built for Real-World Impact."].map((line, i) => (
               <motion.span
                 key={line}
@@ -324,7 +271,7 @@ const ServicesOverview = ({ variant = "full" }) => {
                 {line}
               </motion.span>
             ))}
-          </Heading>
+          </h1>
 
           <p className="mt-4 max-w-[560px] text-base leading-[1.6] text-[var(--im-muted)] md:mt-6 md:text-[19px] [text-wrap:pretty]">
             From AI-powered platforms and full-stack development to GIS, interactive mapping, 3D visualization, digital twins, and immersive experiences — we build innovative technology solutions that help businesses visualize, automate, engage, and grow.

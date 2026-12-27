@@ -1,20 +1,19 @@
 "use client";
 
 /**
- * Home · process — "From brief to launch, one clear route."
+ * Home · process — from brief to launch.
  *
- * The heading on the left with its short line beside it, over the six
- * delivery steps as cards, three to a row on large screens (two on tablets,
- * one on phones). Each card has a large solid numeral, the step's title and
- * tags, and a line of description. As the cards scroll up the screen, one of
- * them at a time turns ink with a lime numeral, moving from 01 to 06, so the
- * reader is walked through the route in order.
+ * A checkerboard: each of the six steps is a photo and, beside it, its text in a
+ * square of the same size, and the two change sides from row to row. Two steps a
+ * row on large screens, one below that. Each comes up softly as it is reached.
  *
- * One scroll handler reads the grid's position and picks that card, so the
- * steps are always rendered: without JS the first card is the ink one.
+ * The photos (public/assets/process) are from Unsplash, free under its
+ * licence; the photographers are named beside each.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React from "react";
+import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import { displayThinItalic } from "@/components/services/displayFonts";
 
 /* -------------------------------------------------------------------------- */
@@ -23,37 +22,49 @@ import { displayThinItalic } from "@/components/services/displayFonts";
 const steps = [
   {
     title: "Discover",
-    tag: "Workshops · Research",
+    image: "/assets/process/discover-sketches.webp", // UX Indonesia
+    at: "52% 50%",
+    line: "workshops, research.",
     description:
       "We dig into your goals, users, and market — so every decision after this is grounded in what actually matters.",
   },
   {
     title: "Strategize",
-    tag: "Roadmap · Architecture",
+    image: "/assets/process/strategize.webp", // Daniel McCullough
+    at: "32% 50%",
+    line: "roadmap, architecture.",
     description:
       "We map the solution: scope, architecture, milestones, and the fastest route from idea to measurable impact.",
   },
   {
     title: "Design",
-    tag: "UI/UX · Prototypes",
+    image: "/assets/process/design-tablet.webp", // Kelly Sikkema
+    at: "38% 50%",
+    line: "UI/UX, prototypes.",
     description:
       "Interfaces, 3D scenes, and interactions are prototyped early — you see and feel the product before a line of code.",
   },
   {
     title: "Build",
-    tag: "Sprints · Weekly demos",
+    image: "/assets/process/build.webp", // Caspar Camille Rubin
+    at: "55% 50%",
+    line: "sprints, weekly demos.",
     description:
       "Agile sprints with weekly demos. AR, AI, mapping, or web — engineered for performance and scale from day one.",
   },
   {
     title: "Launch",
-    tag: "QA · Deployment",
+    image: "/assets/process/launch.webp", // Kurt Cotoaga
+    at: "43% 50%",
+    line: "QA, deployment.",
     description:
       "Hardened, tested, and deployed. We handle infrastructure, analytics, and a smooth, zero-drama go-live.",
   },
   {
     title: "Evolve",
-    tag: "Support · Optimization",
+    image: "/assets/process/evolve.webp", // Luke Chesser
+    at: "30% 50%",
+    line: "support, optimization.",
     description:
       "Post-launch we monitor, optimize, and iterate — your product keeps getting faster, smarter, and sharper.",
   },
@@ -64,103 +75,65 @@ const DISPLAY = {
   letterSpacing: "-0.03em",
 };
 
-const pad = (n) => String(n).padStart(2, "0");
-const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
-
-/* The ink card moves from the first step to the last while the grid passes
-   this line, measured down the viewport. */
-const FOCUS_LINE = 0.7;
+/* which side the photo is on: it changes with every step where they stand one
+   to a row, and with every second one where they stand in pairs */
+const sideOf = (i) =>
+  `${i % 2 ? "order-last" : ""} ${Math.floor(i / 2) % 2 ? "lg:order-last" : "lg:order-none"}`;
 
 export default function WorkingSection() {
-  const [active, setActive] = useState(0);
-  const gridRef = useRef(null);
-
-  const update = useCallback(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    const { top, height } = grid.getBoundingClientRect();
-    if (!height) return;
-    const p = clamp01((window.innerHeight * FOCUS_LINE - top) / height);
-    setActive(Math.min(steps.length - 1, Math.floor(p * steps.length)));
-  }, []);
-
-  useEffect(() => {
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [update]);
+  const still = useReducedMotion();
 
   return (
-    <section className="w-full px-2 py-10 sm:px-3 md:px-4 md:py-14">
-      {/* Inside the 16px inset, max-w-[1248px] px-4 lands the content on the
-          home sections' max-w-7xl px-8 edge. */}
-      <div className="mx-auto max-w-[1248px] px-4 py-16 md:py-24">
-        {/* ================= heading ================= */}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-          <h2 className="text-[30px] font-bold leading-[1.08] text-foreground sm:text-[38px] lg:text-[44px]" style={DISPLAY}>
-            From brief to launch,
-            <br />
-            <span className={`${displayThinItalic.className} tracking-[-0.03em] text-foreground/80`}>
-              one clear route.
-            </span>
-          </h2>
-          <p className="max-w-[400px] text-[14px] leading-relaxed text-muted-foreground lg:pb-1.5">
-            Six steps, one straight line. Every engagement runs the same
-            disciplined path, from the first workshop to continuous
-            optimization.
-          </p>
-        </div>
+    <section className="bg-background px-4 py-14 md:px-8 md:py-20">
+      <div className="mx-auto max-w-[1216px]">
+        {/* not shown, for search engines and screen readers */}
+        <h2 className="sr-only">From brief to launch, one clear route.</h2>
 
-        {/* ================= the steps ================= */}
-        <ol ref={gridRef} className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 md:mt-16 lg:grid-cols-3">
-          {steps.map((step, i) => {
-            const ink = i === active;
-            return (
-              <li
-                key={step.title}
-                className={`flex min-h-[240px] flex-col rounded-xl p-5 transition-colors duration-500 sm:min-h-[280px] sm:rounded-2xl sm:p-6 lg:min-h-[300px] lg:p-7 ${
-                  ink ? "bg-foreground text-white" : "bg-secondary text-foreground"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <span
-                    aria-hidden
-                    className={`text-[48px] font-extrabold leading-[0.8] tabular-nums transition-colors duration-500 sm:text-[56px] lg:text-[64px] ${
-                      ink ? "text-lumen" : "text-foreground"
-                    }`}
-                    style={{ ...DISPLAY, letterSpacing: "-0.06em" }}
-                  >
-                    {pad(i + 1)}
-                  </span>
-                  <span
-                    className={`pt-0.5 text-right text-[12px] font-medium leading-snug transition-colors duration-500 ${
-                      ink ? "text-white/55" : "text-foreground/55"
-                    }`}
-                  >
-                    {step.tag}
-                  </span>
-                </div>
+        <ol className="grid gap-y-4 md:gap-y-5 lg:grid-cols-2 lg:gap-x-10 xl:gap-x-14">
+          {steps.map((step, i) => (
+            <motion.li
+              key={step.title}
+              initial={still ? false : { opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: (i % 2) * 0.1 }}
+              className="group grid min-h-[190px] grid-cols-2 gap-x-5 md:min-h-[240px] md:gap-x-8 lg:min-h-[220px] lg:gap-x-6"
+            >
+              <div className={`relative overflow-hidden rounded-[24px] md:rounded-[28px] ${sideOf(i)}`}>
+                <Image
+                  src={step.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 340px, 50vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                  style={{ objectPosition: step.at }}
+                />
+              </div>
 
-                <div className="mt-auto pt-10">
-                  <h3 className="text-[22px] font-bold leading-tight sm:text-[24px] lg:text-[26px]" style={DISPLAY}>
-                    <span className="sr-only">Step {i + 1}: </span>
+              <div className="flex flex-col justify-center py-2">
+                <span
+                  aria-hidden
+                  className="mb-3 flex size-7 items-center justify-center rounded-full bg-lumen text-[13px] font-bold tabular-nums text-lumen-foreground md:mb-4 md:size-8 md:text-[14px]"
+                  style={{ ...DISPLAY, letterSpacing: 0 }}
+                >
+                  {i + 1}
+                </span>
+                <h3 className="text-foreground" style={DISPLAY}>
+                  <span className="block text-[22px] font-bold leading-[1.1] md:text-[30px] lg:text-[26px] xl:text-[30px]">
                     {step.title}
-                  </h3>
-                  <p
-                    className={`mt-3 max-w-[340px] text-[14px] leading-relaxed transition-colors duration-500 ${
-                      ink ? "text-white/70" : "text-muted-foreground"
-                    }`}
+                  </span>
+                  <span
+                    className={`${displayThinItalic.className} mt-0.5 block text-[14px] leading-[1.25] tracking-[-0.03em] [-webkit-text-stroke:0.25px] md:text-[20px] lg:text-[17px] xl:text-[20px]`}
                   >
-                    {step.description}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
+                    {step.line}
+                  </span>
+                </h3>
+                <p className="mt-2 text-pretty text-[13px] leading-[1.5] text-muted-foreground md:mt-3 md:text-[15px] lg:text-[14px]">
+                  {step.description}
+                </p>
+              </div>
+            </motion.li>
+          ))}
         </ol>
       </div>
     </section>

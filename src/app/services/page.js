@@ -9,7 +9,7 @@ export const metadata = pageMetadata({
   path: "/services",
 });
 
-/* The full listing. The homepage renders the same component with variant="preview". */
-const ServicesPage = () => <ServicesOverview variant="full" />;
+/* The full listing. The homepage has its own, ServicesPreview.js. */
+const ServicesPage = () => <ServicesOverview />;
 
 export default ServicesPage;

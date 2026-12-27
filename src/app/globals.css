@@ -350,6 +350,63 @@
   animation: loader-bar linear forwards;
 }
 
+/* the home page ends on its city (components/skyline): the wordmark comes last
+   in the footer, under the small print, with room above for the city,
+   which runs on under it to the end of the page. It is white there. */
+body:has(.skyline-layer) .site-footer {
+  --skyline-sky: clamp(170px, 16vw, 270px); /* how far the city reaches above the wordmark */
+  --skyline-gap: var(--skyline-sky); /* and how much of that the page keeps free */
+  --skyline-foot: 7.5rem; /* the footer's own padding under the wordmark */
+  background: transparent;
+}
+body:has(.skyline-layer) .footer-column {
+  display: flex;
+  flex-direction: column;
+}
+body:has(.skyline-layer) .footer-mark {
+  order: 1;
+  margin-top: calc(var(--skyline-gap) + 1rem);
+}
+body:has(.skyline-layer) .footer-mark-face {
+  background: #fff;
+}
+/* ... and it lands there: the footer holds still at its end for the length of
+   .footer-hold, while --land (Footer.js) brings the wordmark down to its place */
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.skyline-layer) .site-footer {
+    position: sticky;
+    top: calc(100vh - var(--footer-height, 9999px));
+    top: calc(100dvh - var(--footer-height, 9999px));
+  }
+  body:has(.skyline-layer) .footer-hold {
+    height: 75vh;
+  }
+  body:has(.skyline-layer) .footer-mark-face {
+    transform: translate3d(0, calc((var(--land, 1) - 1) * (var(--skyline-sky) + 100%)), 0)
+      scale(calc(1.08 - 0.08 * var(--land, 1)));
+    will-change: transform;
+  }
+  body:has(.skyline-layer) .footer-mark-shade {
+    display: block;
+    opacity: var(--shade, 0);
+    filter: blur(clamp(4px, 1vw, 14px));
+    transform: translateY(6%);
+  }
+}
+
+/* the thin cloud round the end of the home hero, hardly moving */
+@keyframes cloud-drift {
+  from {
+    transform: translate3d(-2%, 1%, 0);
+  }
+  to {
+    transform: translate3d(2%, -1%, 0);
+  }
+}
+.cloud-drift {
+  animation: cloud-drift ease-in-out infinite alternate;
+}
+
 /* Bare "scroll down" arrow (360 tour hero) — slow drift with a soft fade */
 @keyframes scroll-cue {
   0%, 100% { transform: translateY(0);    opacity: 0.7; }

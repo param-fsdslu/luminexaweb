@@ -7,13 +7,14 @@ import React, { useEffect, useRef, useState } from "react";
  *
  * The wordmark letters blur-fade in with a stagger, the triangle mark flies in
  * from the centre and scales into place, and a sheen sweeps across the mark.
+ * Before the letters come, AR, VR, MR and AI slide in one by one beside the mark.
  * The whole reveal is CSS-keyframe driven (see globals.css: lxIconMove /
  * lxIconSpin / lxLetterIn / lxSheen) and paced by the --dur variable.
  *
  * Hide/unmount is driven by setTimeout (not an exit animation) so it always
  * completes, and the fade is a plain CSS opacity transition.
  *
- * Colours are fixed to the light theme (mark on a soft white radial) so the
+ * Colours are fixed to the light theme (mark on plain white) so the
  * reveal is always visible regardless of the device's system theme — the site
  * defines no dark palette, so a theme-reactive loader would go invisible.
  */
@@ -60,6 +61,36 @@ const REVEAL_SVG = `
   </g>
 </svg>
 `;
+
+/* The words beside the mark: in the logo's own drawing, on its line and as high
+   as the mark. The logo makes room, they slide in from the right one after the
+   other, each pushing the last one out behind the mark, and it goes back as the letters come. Their
+   styles are here and not in globals.css, so that they can never be on screen
+   without them. */
+const WORDS = `
+  <style>
+    .logo-reveal > svg { animation:lxAside var(--dur,3.5s) both }
+    .lx-side text { font-family:var(--font-display,"Montserrat",sans-serif); font-size:804px; font-weight:800; letter-spacing:-.03em; opacity:0; animation:lxPass calc(var(--dur,3.5s)*.0884) both }
+    @keyframes lxAside {
+      0%, 4%    { transform:none; animation-timing-function:cubic-bezier(.4,0,.2,1) }
+      11%, 38%  { transform:translateX(-24%); animation-timing-function:cubic-bezier(.4,0,.2,1) }
+      46%, 100% { transform:none }
+    }
+    @keyframes lxPass {
+      0%   { opacity:0; transform:translateX(1500px); animation-timing-function:cubic-bezier(.5,0,.1,1) }
+      23%  { opacity:1; transform:none }
+      77%  { opacity:1; transform:none; animation-timing-function:cubic-bezier(.5,0,.1,1) }
+      100% { opacity:1; transform:translateX(-1500px) }
+    }
+    @media (prefers-reduced-motion:reduce) { .lx-side { display:none } .logo-reveal > svg { animation:none } }
+  </style>
+  <clipPath id="lx-beside"><rect x="1860" y="900" width="6000" height="1200"></rect></clipPath>
+  <g class="lx-side" aria-hidden="true" clip-path="url(#lx-beside)" fill="#c8f63c">${["AR", "VR", "MR", "AI"]
+    .map((word, i) => `<text x="1937" y="1780" style="animation-delay:calc(var(--dur,3.5s)*${(0.1 + i * 0.068).toFixed(3)})">${word}</text>`)
+    .join("")}</g>
+</svg>`;
+
+const REVEAL_HTML = REVEAL_SVG.replace("</svg>", WORDS);
 
 const Loader = ({ duration = 3500, endPause = 400 }) => {
   const [done, setDone] = useState(false);
@@ -127,14 +158,13 @@ const Loader = ({ duration = 3500, endPause = 400 }) => {
       }}
       className="logo-reveal fixed inset-0 z-[10000] flex items-center justify-center opacity-100 transition-opacity duration-500"
       style={{
-        background:
-          "radial-gradient(circle at 50% 44%, #ffffff 0%, #e9ebef 80%)",
+        background: "#ffffff",
         // Reveal variables consumed by the injected SVG animations.
         "--fg": "#111114",
         "--sheen": "rgba(255,255,255,.92)",
         "--dur": `${duration / 1000}s`,
       }}
-      dangerouslySetInnerHTML={{ __html: REVEAL_SVG }}
+      dangerouslySetInnerHTML={{ __html: REVEAL_HTML }}
     />
   );
 };

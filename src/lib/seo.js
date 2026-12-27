@@ -91,12 +91,13 @@ const SAME_AS = [
   "https://www.youtube.com/@luminexaTechnologies",
 ];
 
-/* Mirrors the address and contact details on /contact-us. */
+/* Mirrors the address and contact details on /contact-us and in the footer. */
 export const POSTAL_ADDRESS = {
   "@type": "PostalAddress",
-  streetAddress: "1st Stage Banashankari",
+  streetAddress: "No. 3895, 80 Feet Rd, 1st Phase Girinagar, VHBCS Layout, BSK",
   addressLocality: "Bengaluru",
   addressRegion: "Karnataka",
+  postalCode: "560050",
   addressCountry: "IN",
 };
 

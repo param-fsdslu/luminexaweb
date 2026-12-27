@@ -1,96 +1,86 @@
 "use client";
 
 /**
- * Home hero: "Experience the Future, Built by Luminexa", for every industry.
+ * Home hero: "Experience the Future. Engineered by Luminexa.", for every industry.
  *
- * Scroll plays the film. The hero pins under the navbar while the reader
- * scrolls through a tall track, and scroll position scrubs a short stock clip
- * (3.8 s, every frame): someone in a VR headset turning their head in front
- * of neon light trails. The camera also zooms in slowly over the whole scroll
- * (ZOOM), eased at both ends.
- * (CLIPS takes several clips and cross-fades between them; there is one now.
- * Earlier films' frames are still in /public/assets/hero/film, unused.)
+ * Scroll flies the camera. The hero fills the screen, with the navbar lying
+ * clear over it (Navbar.js looks for [data-hero-screen]), and pins while the reader
+ * scrolls through a tall track, and scroll position flies a camera over a 3D
+ * city at golden hour: from straight above the clouds, down through them, round
+ * the towers and to rest in front of the skyline. The scene itself is
+ * hero/cityScene.js (three.js), imported on demand once the page has settled.
  *
- * Why frames on a canvas and not a <video>: scrubbing an MP4 by setting
- * currentTime stutters (seeks land on keyframes), and iOS barely supports it.
- * Each clip is a WebP sequence at the source's full 2560 px, graded (a little
- * contrast and saturation, cleaner blacks) and lightly sharpened, drawn
- * object-fit: cover into a canvas at up to 2× device pixels.
+ * The scene's opening view is also a real <picture> (POSTER), so the hero is
+ * complete before any 3D loads; the canvas then fades in over it. The poster
+ * is all there is with prefers-reduced-motion (the track collapses too), with
+ * the browser's data saver on, or where WebGL isn't available.
  *
- * The first frame is a real <Image>, so the hero is complete before any frame
- * loads; frames then load in order, a few at a time, after the page has
- * settled. With prefers-reduced-motion the track collapses and that first
- * frame is all there is. Drawing happens in the scroll handler itself, not in
- * rAF.
+ * (The VR headset film that played here before is still in
+ * /public/assets/hero/film, unused.)
  *
- * Two taglines sit in the middle of the hero as slides whose words fade in and
- * out one by one as the reader scrolls; at the very top there is no text yet,
- * just the film and the scroll cue. The taglines are aria-hidden; the <h1>'s
+ * An opening title sits in the centre of the first view. Three more, each with
+ * a short line under it, then take turns beside the city (under it on phones):
+ * their words fade in and out one by one as the reader scrolls. The titles are aria-hidden; the <h1>'s
  * accessible text (TITLE) says what Luminexa does, for screen readers and search.
- * With reduced motion the two taglines simply stack, shown.
+ * With reduced motion they are all simply shown, together.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import Marquee from "./motion/Marquee";
+import { getImageProps } from "next/image";
 
 const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
 const smooth = (t) => t * t * (3 - 2 * t);
 
-/* dir: frame folder; count: frames in the clip; x: horizontal focus for
-   object-fit: cover, either fixed or [at the clip's start, at its end] to pan
-   with the subject (it only shows where the frame is cropped hard, as on
-   phones). A re-shot clip gets a new folder name, so no browser or CDN can
-   keep serving the old frames. */
-const CLIPS = [
-  // VR headset, neon light trails. The headset moves from the left of the
-  // shot to the middle; the focus follows it so it stays in a phone's crop.
-  { dir: "vr-neon-hd", count: 94, x: [0.22, 0.48] },
-];
-/* a clip's focus at a point through it (0–1) */
-const focusAt = (clip, t) => {
-  const { x } = CLIPS[clip];
-  return Array.isArray(x) ? x[0] + (x[1] - x[0]) * smooth(t) : x;
-};
-const TOTAL = CLIPS.reduce((sum, c) => sum + c.count, 0);
-/* frames at the end of a clip spent cross-fading into the next one */
-const FADE_FRAMES = 12;
-/* the slow zoom-in over the scroll: scale at the top → at the end, about a
-   point of the frame (fractions): the headset's height, so it stays in frame */
-const ZOOM = { from: 1, to: 1.25, x: 0.5, y: 0.3 };
+/* The scene's first frame, rendered from it: a wide one, and a square one for
+   portrait screens. Re-render both if the first of cityScene's SHOTS, the
+   lights or the materials change. */
+const POSTER = { wide: "/assets/hero/city/poster.webp", tall: "/assets/hero/city/poster-tall.webp" };
+const PORTRAIT = "(max-aspect-ratio: 1/1)";
 
-const frameUrl = (clip, i) =>
-  `/assets/hero/film/${CLIPS[clip].dir}/${String(i + 1).padStart(3, "0")}.webp`;
-const POSTER = frameUrl(0, 0);
-
-const INDUSTRIES = [
-  "Healthcare",
-  "Manufacturing",
-  "Retail & e-commerce",
-  "Education",
-  "Logistics",
-  "Hospitality",
-  "Finance",
-  "Energy",
-  "Media",
-  "Government",
-  "Agriculture",
-  "Real estate",
-];
-
-/* The two taglines, one per slide, in film order, line by line: white, with
-   the `accent` words in lime. `from`–`to` is where a slide is fully shown, as progress
-   through the film (0–1). Its words fade in one after another over the REVEAL
+/* The titles, one per slide, in scroll order, line by line: white, with
+   the `accent` words in lime, and the `quote` under each. On a wide screen a slide sits on its `side`,
+   and cityScene slides the picture towards the other; on a portrait
+   screen, under it. `from`–`to` is where a slide is fully shown, as progress
+   through the hero (0–1). Its words fade in one after another over the REVEAL
    before `from`, and out again, in the same order, over the REVEAL after `to`.
-   The first slide's words start coming in with the first bit of scrolling (at
-   the very top the hero is just the film and the scroll cue). The second
-   stays to the end (to: 1). */
+   The first is there from the start, in the centre, and leaves with the first
+   bit of scrolling; the last stays to the end (to: 1). */
 const SLIDES = [
-  { lines: ["Experience the Future", "Built by Luminexa"], accent: ["Luminexa"], from: 0.14, to: 0.4 },
-  { lines: ["Building Beyond", "Boundaries."], accent: ["Boundaries."], from: 0.82, to: 1 },
+  {
+    lines: ["Where Tomorrow", "Takes Shape."],
+    accent: ["Tomorrow"],
+    quote: "Engineering possibilities beyond imagination.",
+    side: "center",
+    from: 0,
+    to: 0.01,
+  },
+  {
+    lines: ["Experience the Future.", "Engineered by Luminexa."],
+    accent: ["Luminexa."],
+    quote: "Creating intelligent technologies for an evolving world.",
+    side: "left",
+    from: 0.21,
+    to: 0.31,
+  },
+  {
+    lines: ["Where Innovation", "Meets Reality."],
+    accent: ["Reality."],
+    quote: "Bridging the physical and digital worlds.",
+    side: "right",
+    from: 0.53,
+    to: 0.66,
+  },
+  {
+    lines: ["Engineering Beyond", "Boundaries."],
+    accent: ["Boundaries."],
+    quote: "Redefining what\u2019s possible through technology.",
+    side: "left",
+    from: 0.93,
+    to: 1,
+  },
 ];
 /* The <h1>'s text for screen readers and search: what Luminexa does. The
-   taglines above are the visual (aria-hidden) layer of the same heading. */
+   titles above are the visual (aria-hidden) layer of the same heading. */
 const TITLE = "Interactive Mapping, 360° Virtual Tours & Immersive Technology Solutions";
 /* each slide's words, in reading order, with the line each one sits on */
 const SLIDE_WORDS = SLIDES.map((s) =>
@@ -99,53 +89,72 @@ const SLIDE_WORDS = SLIDES.map((s) =>
   )
 );
 /* progress a slide's words take to all come in (or go out) */
-const REVEAL = 0.14;
+const REVEAL = 0.1;
 /* progress one word takes to fade */
-const WORD_FADE = 0.06;
+const WORD_FADE = 0.045;
 /* how far (px) a word travels as it fades: up from below in, up and away out */
 const WORD_SHIFT = 18;
 /* how soft (px of blur) a word is when fully faded */
 const WORD_BLUR = 8;
 
-/* The top-corner tag: one word at a time, sliding up to the next as the
-   reader scrolls. Each word holds most of its share of the scroll; the last
-   TAG_SLIDE of that share is the slide on to the next one. */
-const TAGS = ["AR", "VR", "XR", "AI"];
-const TAG_SLIDE = 0.35;
+/* The hero has no hard bottom edge. As it leaves, thin cloud closes in from
+   every side, as in the opening view, and a shade in the page's own colour
+   climbs from its foot, so the city dissolves into the page. Times are in
+   screens of scrolling, from where the hero lets go: `lead` before it, over the
+   next `spread`. */
+const FADE = { lead: 0.15, spread: 0.5 };
+const CLOUDS = { lead: 0.3, spread: 0.75 };
+/* Two layers of the same picture (clear in the middle), the second turned round.
+   Each comes in from outside the frame, `from` times its size, up to `opacity`. */
+const CLOUD_IMAGE = { wide: "/assets/hero/city/clouds-wide.webp", tall: "/assets/hero/city/clouds-tall.webp" };
+const CLOUD_LAYERS = [
+  { from: 1.5, opacity: 0.55, drift: 34, turned: false },
+  { from: 1.9, opacity: 0.4, drift: 46, turned: true },
+];
+const FADE_SHADE = `linear-gradient(to top, ${[
+  [100, 0],
+  [94, 12],
+  [78, 27],
+  [54, 44],
+  [30, 61],
+  [11, 79],
+  [0, 100],
+]
+  .map(([alpha, at]) => `color-mix(in srgb, var(--background) ${alpha}%, transparent) ${at}%`)
+  .join(", ")})`;
 
-/* object-fit: cover into the canvas, with the clip's own horizontal focus,
-   then scaled by `zoom` about ZOOM's point of the canvas (which stays put) */
-function drawCover(ctx, img, w, h, focusX, alpha = 1, zoom = 1) {
-  const ir = img.naturalWidth / img.naturalHeight;
-  let dw = w;
-  let dh = w / ir;
-  if (dh < h) {
-    dh = h;
-    dw = h * ir;
-  }
-  const ax = w * ZOOM.x;
-  const ay = h * ZOOM.y;
-  const x = ax - (ax - (w - dw) * focusX) * zoom;
-  const y = ay - (ay - (h - dh) * 0.5) * zoom;
-  ctx.globalAlpha = alpha;
-  ctx.drawImage(img, x, y, dw * zoom, dh * zoom);
-  ctx.globalAlpha = 1;
+/* The poster, picked by the browser: the square render on portrait screens. */
+function Poster() {
+  const common = { alt: "", fill: true, sizes: "100vw", priority: true };
+  const { props: tall } = getImageProps({ ...common, src: POSTER.tall });
+  const { props: wide } = getImageProps({ ...common, src: POSTER.wide });
+  return (
+    <picture>
+      <source media={PORTRAIT} srcSet={tall.srcSet} sizes={tall.sizes} />
+      <img {...wide} alt="" className="object-cover" />
+    </picture>
+  );
 }
 
 const HeroSection = () => {
   const trackRef = useRef(null);
   const stickyRef = useRef(null);
   const canvasRef = useRef(null);
-  const frames = useRef(CLIPS.map(() => []));
+  const sceneRef = useRef(null);
   const progress = useRef(0);
   const startedRef = useRef(false);
-  /* wordRefs.current[slide][word] */
+  /* wordRefs.current[slide][word]; the quote comes last, as if one more word */
   const wordRefs = useRef(SLIDES.map(() => []));
-  // the top-corner tag's column of words
-  const tagRef = useRef(null);
+  const fadeRef = useRef(null);
+  const titlesRef = useRef(null);
+  const cloudRefs = useRef([]);
+  // the shade behind each slide on a wide screen
+  const shadeRefs = useRef([]);
 
   const [reducedMotion, setReducedMotion] = useState(false);
   const [started, setStarted] = useState(false);
+  // the 3D scene has drawn its first frame
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -155,52 +164,19 @@ const HeroSection = () => {
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  /* nearest loaded frame at or before i within a clip */
-  const pick = (clip, i) => {
-    const list = frames.current[clip];
-    for (let k = i; k >= 0; k -= 1) if (list[k]) return list[k];
-    return null;
-  };
-
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !canvas.width) return;
-
-    // progress → a frame position across all clips → clip + frame within it
-    let pos = Math.round(progress.current * (TOTAL - 1));
-    let clip = 0;
-    while (clip < CLIPS.length - 1 && pos >= CLIPS[clip].count) {
-      pos -= CLIPS[clip].count;
-      clip += 1;
-    }
-    const base = pick(clip, pos);
-    // nothing loaded for this point yet: the poster underneath stays visible
-    if (!base) return;
-
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingQuality = "high";
-    const { width: w, height: h } = canvas;
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, w, h);
-    const zoom = ZOOM.from + (ZOOM.to - ZOOM.from) * smooth(progress.current);
-    drawCover(ctx, base, w, h, focusAt(clip, pos / Math.max(CLIPS[clip].count - 1, 1)), 1, zoom);
-
-    const fadeFrom = CLIPS[clip].count - FADE_FRAMES;
-    if (clip < CLIPS.length - 1 && pos > fadeFrom) {
-      const incoming = pick(clip + 1, 0);
-      if (incoming) {
-        drawCover(ctx, incoming, w, h, focusAt(clip + 1, 0), (pos - fadeFrom) / FADE_FRAMES, zoom);
-      }
-    }
-  }, []);
-
   /* Every tagline word's fade for the current progress: within a slide the
      words come in one after another, and leave in the same order. */
   const paintSlides = useCallback(() => {
     const p = progress.current;
     wordRefs.current.forEach((words, i) => {
       const { from, to } = SLIDES[i];
-      const n = SLIDE_WORDS[i].length;
+      const n = SLIDE_WORDS[i].length + 1;
+      const shade = shadeRefs.current[i];
+      if (shade) {
+        shade.style.opacity = String(
+          Math.min(smooth(clamp01((p - from + REVEAL) / REVEAL)), smooth(clamp01((to + REVEAL - p) / REVEAL)))
+        );
+      }
       const step = n > 1 ? (REVEAL - WORD_FADE) / (n - 1) : 0;
       words.forEach((el, k) => {
         if (!el) return;
@@ -216,41 +192,15 @@ const HeroSection = () => {
     });
   }, []);
 
-  /* The top-corner tag: slide its column to the word for this point. */
-  const paintTag = useCallback(() => {
-    const el = tagRef.current;
-    if (!el) return;
-    const last = TAGS.length - 1;
-    const t = progress.current * TAGS.length;
-    const i = Math.min(Math.floor(t), last);
-    const pos = i === last ? last : i + smooth(clamp01((t - i - (1 - TAG_SLIDE)) / TAG_SLIDE));
-    el.style.transform = `translate3d(0, ${(-pos * 100) / TAGS.length}%, 0)`;
-  }, []);
-
-  /* Size the canvas to its box (DPR capped at 2: sharp on retina screens
-     without going past what the 2560 px frames hold). */
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || reducedMotion) return undefined;
-    const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(canvas.clientWidth * dpr);
-      canvas.height = Math.round(canvas.clientHeight * dpr);
-      draw();
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(canvas);
-    return () => ro.disconnect();
-  }, [draw, reducedMotion]);
-
-  /* Scroll position → progress through the pinned stretch → frame. */
+  /* Scroll position → progress through the pinned stretch → camera + copy. */
   useEffect(() => {
     if (reducedMotion) {
-      // the stacked taglines: drop anything a scroll painted before this was known
+      // the stacked titles: drop anything a scroll painted before this was known
       wordRefs.current.flat().forEach((el) => {
         if (el) el.style.opacity = el.style.transform = el.style.filter = "";
       });
+      if (fadeRef.current) fadeRef.current.style.transform = "";
+      if (titlesRef.current) titlesRef.current.style.opacity = "";
       return undefined;
     }
     const onScroll = () => {
@@ -259,15 +209,29 @@ const HeroSection = () => {
       if (!track || !sticky) return;
       const top = parseFloat(getComputedStyle(sticky).top) || 0;
       const span = track.offsetHeight - sticky.offsetHeight;
-      const p = span > 0 ? (top - track.getBoundingClientRect().top) / span : 0;
+      const scrolled = top - track.getBoundingClientRect().top;
+      const p = span > 0 ? scrolled / span : 0;
+      const screens = (scrolled - span) / sticky.offsetHeight;
+      if (fadeRef.current) {
+        fadeRef.current.style.transform = `scaleY(${clamp01((screens + FADE.lead) / FADE.spread).toFixed(4)})`;
+      }
+      const closing = smooth(clamp01((screens + CLOUDS.lead) / CLOUDS.spread));
+      cloudRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const { from, opacity } = CLOUD_LAYERS[i];
+        el.style.display = closing > 0 ? "" : "none";
+        el.style.opacity = (closing * opacity).toFixed(3);
+        el.style.transform = `scale(${(from - (from - 1) * closing).toFixed(4)})`;
+      });
+      // the last title is gone before it would slide under the navbar
+      if (titlesRef.current) titlesRef.current.style.opacity = String(1 - smooth(clamp01((screens - 0.08) / 0.24)));
       progress.current = Math.min(Math.max(p, 0), 1);
       if (!startedRef.current && progress.current > 0.01) {
         startedRef.current = true;
         setStarted(true);
       }
-      draw();
+      sceneRef.current?.setProgress(progress.current);
       paintSlides();
-      paintTag();
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -276,131 +240,159 @@ const HeroSection = () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [draw, paintSlides, paintTag, reducedMotion]);
+  }, [paintSlides, reducedMotion]);
 
-  /* Load the frames in film order, six at a time, once the page has settled. */
+  /* Bring in the 3D scene once the page has settled; the poster stays if it
+     can't be shown. */
   useEffect(() => {
-    if (reducedMotion) return undefined;
-    let cancelled = false;
-    const queue = [];
-    CLIPS.forEach(({ count }, c) => {
-      for (let i = 0; i < count; i += 1) queue.push([c, i]);
-    });
-    let cursor = 0;
-
-    const loadNext = () => {
-      if (cancelled || cursor >= queue.length) return;
-      const [c, i] = queue[cursor];
-      cursor += 1;
-      const img = new window.Image();
-      img.decoding = "async";
-      img.onload = () => {
-        if (cancelled) return;
-        frames.current[c][i] = img;
-        draw();
-        loadNext();
-      };
-      img.onerror = loadNext;
-      img.src = frameUrl(c, i);
-    };
-
-    const start = () => {
-      for (let k = 0; k < 6; k += 1) loadNext();
-    };
-    const timer = window.setTimeout(start, 400);
+    if (reducedMotion || navigator.connection?.saveData) return undefined;
+    const abort = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const { createCityScene } = await import("./hero/cityScene");
+        if (abort.signal.aborted || !canvasRef.current) return;
+        const scene = await createCityScene(canvasRef.current, {
+          small: window.matchMedia("(max-width: 767px)").matches,
+          progress: progress.current,
+          signal: abort.signal,
+        });
+        if (abort.signal.aborted) {
+          scene.dispose();
+          return;
+        }
+        sceneRef.current = scene;
+        scene.setProgress(progress.current);
+        setReady(true);
+      } catch (error) {
+        if (error?.name !== "AbortError") console.warn("Hero 3D scene unavailable:", error);
+      }
+    }, 400);
     return () => {
-      cancelled = true;
+      abort.abort();
       window.clearTimeout(timer);
+      sceneRef.current?.dispose();
+      sceneRef.current = null;
+      setReady(false);
     };
-  }, [draw, reducedMotion]);
+  }, [reducedMotion]);
 
   return (
     <section data-hero className="w-full">
       {/* the tall track the pinned screen scrolls through */}
-      <div ref={trackRef} className={`relative ${reducedMotion ? "" : "h-[320vh]"}`}>
+      <div ref={trackRef} data-hero-screen className={`relative -mt-16 ${reducedMotion ? "" : "h-[600vh]"}`}>
         <div
           ref={stickyRef}
-          className="sticky top-16 h-[calc(100svh-4rem)] min-h-[520px] px-2 pb-2 pt-2 sm:px-3 md:px-4"
+          className="sticky top-0 h-svh min-h-[560px]"
         >
-          <div className="relative isolate h-full overflow-hidden rounded-[22px] bg-black text-white sm:rounded-[28px]">
-            {/* film */}
+          <div className="relative isolate h-full overflow-hidden bg-black text-white">
+            {/* the city: its poster, then the live scene over it */}
             <div className="absolute inset-0 -z-10" aria-hidden>
-              <Image
-                src={POSTER}
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover"
-                // the same focus the canvas draws the first clip with
-                style={{ objectPosition: `${focusAt(0, 0) * 100}% 50%` }}
-              />
-              {!reducedMotion && <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />}
-
-              {/* cinematic vignette, then legibility low down for the
-                  headline */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_80%_at_50%_42%,rgba(0,0,0,0)_55%,rgba(0,0,0,0.6)_100%)]" />
-              <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-            </div>
-
-            {/* top-right corner: AR → VR → XR → AI, sliding on with the scroll
-                (with reduced motion, all four in a row) */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute right-5 top-5 flex items-center gap-3 text-[20px] font-semibold tracking-[-0.02em] text-white/90 sm:right-8 sm:top-7 sm:text-[26px] lg:text-[30px]"
-              style={{ fontFamily: "var(--font-display, 'Montserrat', sans-serif)" }}
-            >
-              <span className="h-px w-5 bg-lumen sm:w-7" />
-              {reducedMotion ? (
-                <span>{TAGS.join(" · ")}</span>
-              ) : (
-                <span className="block h-[1.1em] overflow-hidden leading-[1.1em] [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]">
-                  <span ref={tagRef} className="block will-change-transform">
-                    {TAGS.map((tag) => (
-                      <span key={tag} className="block h-[1.1em]">
-                        {tag}
-                      </span>
-                    ))}
-                  </span>
-                </span>
+              <Poster />
+              {!reducedMotion && (
+                <canvas
+                  ref={canvasRef}
+                  className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${
+                    ready ? "opacity-100" : "opacity-0"
+                  }`}
+                />
               )}
+
+              {/* a shade behind each title, coming and going with it */}
+              {!reducedMotion &&
+                SLIDES.map(({ side }, i) => (
+                  <div
+                    key={i}
+                    ref={(el) => {
+                      shadeRefs.current[i] = el;
+                    }}
+                    className={
+                      side === "center"
+                        ? "absolute inset-0 bg-[radial-gradient(ellipse_62%_46%_at_50%_50%,rgba(0,0,0,0.62),rgba(0,0,0,0.3)_55%,rgba(0,0,0,0)_100%)]"
+                        : `absolute inset-y-0 hidden w-[68%] from-black/70 via-black/40 to-transparent opacity-0 landscape:block ${
+                            side === "left" ? "left-0 bg-gradient-to-r" : "right-0 bg-gradient-to-l"
+                          }`
+                    }
+                  />
+                ))}
+
+              {/* behind the navbar */}
+              <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/40 to-transparent" />
+              {/* cinematic vignette, then legibility low down where the
+                  headline sits there */}
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_80%_at_50%_42%,rgba(0,0,0,0)_60%,rgba(0,0,0,0.45)_100%)]" />
+              <div
+                className={`absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 via-black/25 to-transparent ${
+                  reducedMotion ? "" : "landscape:hidden"
+                }`}
+              />
             </div>
 
-            {/* Tagline slides, centred in the hero. They share one grid cell,
-                so they stack exactly (with reduced motion they sit in a
-                column). The navbar's floating pill stays hidden until this
-                whole section has scrolled away. */}
-            <div className="absolute inset-0 flex items-end justify-center px-4 pb-[18svh]">
+            {/* thin cloud closing in from all sides at the end, under the titles;
+                loaded once scrolling starts */}
+            {!reducedMotion &&
+              started &&
+              CLOUD_LAYERS.map(({ drift, turned }, i) => (
+                <div
+                  key={drift}
+                  ref={(el) => {
+                    cloudRefs.current[i] = el;
+                  }}
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 will-change-[transform,opacity]"
+                  style={{ opacity: 0 }}
+                >
+                  <picture className="cloud-drift absolute -inset-[4%] block" style={{ animationDuration: `${drift}s` }}>
+                    <source media={PORTRAIT} srcSet={CLOUD_IMAGE.tall} />
+                    {/* decoration, already small: nothing for next/image to do */}
+                    <img src={CLOUD_IMAGE.wide} alt="" className={`h-full w-full object-fill ${turned ? "rotate-180" : ""}`} />
+                  </picture>
+                </div>
+              ))}
+
+            {/* Title slides, sharing one grid cell: the opening one in the centre,
+                the others each on their own side of a wide screen and low down on
+                a portrait one (with reduced motion, all of them in a grid). The
+                navbar's floating pill stays hidden until this whole section has
+                scrolled away. */}
+            <div ref={titlesRef} className="absolute inset-0 px-4 landscape:px-[6%]">
               <h1
-                className="grid max-w-5xl gap-y-6 text-center text-[30px] font-bold leading-[1.08] tracking-[-0.04em] [text-shadow:0_2px_28px_rgba(0,0,0,0.35)] [text-wrap:balance] sm:text-[38px] lg:text-[44px]"
+                className={`grid h-full w-full text-center text-[min(30px,6.9vw)] font-bold leading-[1.08] tracking-[-0.04em] [text-shadow:0_2px_28px_rgba(0,0,0,0.35)] [text-wrap:balance] sm:text-[38px] lg:text-[44px] ${
+                  reducedMotion ? "content-end gap-x-10 gap-y-7 pb-[7svh] landscape:grid-cols-2" : ""
+                }`}
                 style={{ fontFamily: "var(--font-display, 'Montserrat', sans-serif)" }}
               >
                 <span className="sr-only">{TITLE}</span>
                 {SLIDE_WORDS.map((words, i) => {
-                  const { lines } = SLIDES[i];
+                  const { lines, side, quote } = SLIDES[i];
+                  const opening = side === "center";
                   return (
                     <span
                       key={lines.join(" ")}
                       aria-hidden
-                      className={`block ${reducedMotion ? "" : "[grid-area:1/1] self-center"}`}
+                      className={`block ${
+                        reducedMotion
+                          ? ""
+                          : opening
+                            ? "self-center text-[34px] [grid-area:1/1] sm:text-[46px] lg:text-[58px]"
+                            : `self-end pb-[14svh] [grid-area:1/1] landscape:self-center landscape:pb-0 landscape:text-left ${
+                                side === "right" ? "landscape:w-fit landscape:justify-self-end" : "landscape:w-fit landscape:justify-self-start"
+                              }`
+                      }`}
                     >
-                      {/* a tagline's lines run on as one line (wrapping only
-                          where the screen is too narrow) */}
                       {lines.map((text, line) => (
-                        <span key={text}>
-                          {line > 0 && " "}
+                        <span key={text} className="block">
                           {words.map((w, k) =>
                             w.line !== line ? null : (
                               <React.Fragment key={w.word}>
                                 {k > 0 && words[k - 1].line === line && " "}
-                                {/* hidden until the scroll paints it in */}
+                                {/* hidden until the scroll paints it in, but for the opening */}
                                 <span
                                   ref={(el) => {
-                                    wordRefs.current[i][k] = el;
+                                    (wordRefs.current[i] ??= [])[k] = el;
                                   }}
                                   className={`inline-block will-change-[opacity,transform,filter] ${
                                     w.accent ? "text-lumen" : ""
-                                  } ${reducedMotion ? "" : "opacity-0"}`}
+                                  } ${reducedMotion || opening ? "" : "opacity-0"}`}
                                 >
                                   {w.word}
                                 </span>
@@ -409,11 +401,34 @@ const HeroSection = () => {
                           )}
                         </span>
                       ))}
+                      <span
+                        ref={(el) => {
+                          (wordRefs.current[i] ??= [])[words.length] = el;
+                        }}
+                        className={`mx-auto mt-3 max-w-[330px] text-[15px] font-normal italic leading-[1.5] tracking-normal text-white/90 will-change-[opacity,transform,filter] sm:mt-4 sm:max-w-[400px] sm:text-[18px] lg:text-[20px] ${
+                          reducedMotion ? "hidden sm:block" : opening ? "block" : `block opacity-0 landscape:mx-0 ${
+                                /* as wide as the title, so both end as far from the edge as the left ones begin */
+                                side === "right" ? "landscape:w-0 landscape:min-w-full" : ""
+                              }`
+                        }`}
+                      >
+                        {quote}
+                      </span>
                     </span>
                   );
                 })}
               </h1>
             </div>
+
+            {/* the bottom edge, dissolving into the page */}
+            <div
+              ref={fadeRef}
+              aria-hidden
+              className={`pointer-events-none absolute inset-x-0 -bottom-px origin-bottom ${
+                reducedMotion ? "h-[6svh]" : "h-[50%] [transform:scaleY(0)] will-change-transform"
+              }`}
+              style={{ backgroundImage: FADE_SHADE }}
+            />
 
             {/* scroll cue (no words): gone once scrolling has started */}
             {!reducedMotion && (
@@ -428,26 +443,6 @@ const HeroSection = () => {
             )}
           </div>
         </div>
-      </div>
-
-      {/* ── Every industry ── */}
-      <div className="mx-auto flex max-w-7xl items-center gap-5 px-4 py-5 md:px-8">
-        <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:text-[11px]">
-          Built for every industry
-        </span>
-        <Marquee
-          duration={45}
-          className="min-w-0 flex-1 [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]"
-        >
-          {INDUSTRIES.map((item) => (
-            <span key={item} className="flex items-center">
-              <span className="whitespace-nowrap px-5 text-[13px] font-semibold text-foreground">
-                {item}
-              </span>
-              <span className="size-1.5 shrink-0 rounded-full bg-lumen" />
-            </span>
-          ))}
-        </Marquee>
       </div>
     </section>
   );

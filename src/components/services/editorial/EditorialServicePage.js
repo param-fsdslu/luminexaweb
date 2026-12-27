@@ -11,7 +11,8 @@
  *   headline: string[]            hero lines, animated in
  *   subcopy, tags[], stats[{value,label}]
  *   overview: { title, note, html }
- *   modules:  { label, note, title, items[{title,description,image,points?,subSlug?}], hrefBase? }
+ *   modules:  { label, note, title, items[{title,description,image,points?,subSlug?,href?}], hrefBase? }
+ *             (a card links to hrefBase/subSlug, or to its own href)
  *   benefits: { note, title, items[] }
  *   useCases: { label?, note, title, columns?, items[{title,description}] }
  *   process:  { note, title, steps[{step,title,description}], technologies[], deliverables[] }
@@ -259,7 +260,7 @@ const EditorialServicePage = ({ content, hero, breadcrumb, extraSections = [] })
               const card = (
                 <article
                   className={`h-full overflow-hidden rounded-xl border border-[var(--im-line-strong)] bg-[var(--im-panel)] ${
-                    item.subSlug ? "transition-colors hover:border-[rgba(17,19,21,0.28)]" : ""
+                    item.subSlug || item.href ? "transition-colors hover:border-[rgba(17,19,21,0.28)]" : ""
                   }`}
                 >
                   <div className="relative h-[168px] overflow-hidden border-b border-[var(--im-line)] md:h-[196px]">
@@ -286,7 +287,7 @@ const EditorialServicePage = ({ content, hero, breadcrumb, extraSections = [] })
                       {item.description}
                     </p>
                     <PointList points={item.points} className="mt-4" />
-                    {item.subSlug ? (
+                    {item.subSlug || item.href ? (
                       <Mono className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-[var(--im-deep)]">
                         Explore
                         <span
@@ -303,9 +304,9 @@ const EditorialServicePage = ({ content, hero, breadcrumb, extraSections = [] })
 
               return (
                 <Reveal key={item.title} delay={i * 0.08}>
-                  {item.subSlug && modules.hrefBase ? (
+                  {item.href || (item.subSlug && modules.hrefBase) ? (
                     <Link
-                      href={`${modules.hrefBase}/${item.subSlug}`}
+                      href={item.href || `${modules.hrefBase}/${item.subSlug}`}
                       className="group block h-full"
                     >
                       {card}

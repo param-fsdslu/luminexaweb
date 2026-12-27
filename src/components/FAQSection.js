@@ -1,144 +1,141 @@
 "use client";
 
 /**
- * Homepage FAQ.
+ * The general questions, on the home page and on /faq.
  *
- * Rebuilt to sit on the site's shared system rather than its own:
+ * Six cards, three to a row on lg, each a question in display type at the foot
+ * of its card. The top right corner is cut away for the button (CutCorner, as
+ * on the photo cards of What's New and the blog). A click turns the card black
+ * and its button lime, and the question rises to make room for the answer; one
+ * card is open at a time, the first to begin with. The cards of a row share
+ * their height and have room for the answer from the start, so on lg nothing
+ * below them moves. Under the cards, a line for whoever would rather ask.
  *
- *  - The heading comes from <SectionHeader>, so its face, weight and size track
- *    every other homepage section instead of being a one-off `text-2xl`.
- *  - Container is `max-w-7xl px-4 md:px-8`, matching the rest of the site.
- *  - Question and answer type were 13px/12px, far smaller than any other body copy
- *    on the page; they now sit at the site's normal reading sizes.
- *
- * Structure is simpler too: the old version wrapped the list in fake browser
- * chrome ("Knowledge Base", traffic-light dots), repeated "Tap to view answer" on
- * every row, and carried a sidebar of three cards whose content just restated the
- * answers about timelines, pricing and security. That sidebar is now a single
- * sticky panel that does something the list cannot — route people to a human.
+ * The answers are always in the page, for search engines and for find-in-page.
  */
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowUpRight, MessageSquare } from "lucide-react";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "./ui/accordion";
+import { ArrowUpRight, Plus } from "lucide-react";
 import SectionHeader from "./motion/SectionHeader";
+import CutCorner from "./CutCorner";
 import { FAQS } from "@/data/faqData";
 
-/* `labelled`: the "07 FAQ" label row above the title. The /faq page keeps it;
-   the home page, whose sections carry no labels, turns it off. */
-/* `headingAs`: "h1" on /faq, where this section is the whole page. */
-const FAQSection = ({ labelled = true, headingAs = "h2" }) => (
-  <section id="faq" className="relative w-full overflow-hidden py-20 md:py-28">
-    {/* background, consistent with the other homepage sections */}
-    <div className="absolute inset-0 -z-10 bg-background" />
+const DISPLAY = { fontFamily: "var(--font-display, 'Montserrat', sans-serif)" };
+
+function Question({ id, question, answer, open, onToggle }) {
+  return (
     <div
-      className="absolute inset-0 -z-10 opacity-[0.05]"
-      style={{
-        backgroundImage:
-          "linear-gradient(to right, rgba(0,0,0,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.12) 1px, transparent 1px)",
-        backgroundSize: "56px 56px",
-      }}
-    />
-    <div className="absolute -top-24 -left-24 -z-10 h-[420px] w-[420px] rounded-full bg-muted/40 blur-3xl" />
-    <div className="absolute -bottom-28 -right-24 -z-10 h-[520px] w-[520px] rounded-full bg-muted/40 blur-3xl" />
+      data-open={open}
+      className="group relative isolate flex flex-col justify-end rounded-[28px] bg-[#f2f3f0] p-6 pt-8 text-foreground transition-colors duration-500 data-[open=true]:bg-black data-[open=true]:text-white md:min-h-[320px] md:p-7"
+    >
+      <h3
+        className="pr-12 text-[19px] font-bold leading-[1.2] tracking-[-0.03em] md:pr-10 md:text-[24px]"
+        style={DISPLAY}
+      >
+        {/* the button is the whole card */}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={onToggle}
+          className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-[28px] focus-visible:after:ring-2 focus-visible:after:ring-foreground focus-visible:after:ring-offset-2"
+        >
+          {question}
+        </button>
+      </h3>
 
-    <div className="mx-auto max-w-7xl px-4 md:px-8">
-      <SectionHeader
-        as={headingAs}
-        index={labelled ? "07" : undefined}
-        label={labelled ? "FAQ" : undefined}
-        title="Frequently asked"
-        italic="questions."
-        description="Timelines, pricing, security and support — answered plainly."
-        className="max-w-3xl"
-      />
+      <div
+        id={id}
+        className="invisible grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,visibility] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[open=true]:visible group-data-[open=true]:grid-rows-[1fr] group-data-[open=true]:opacity-100"
+      >
+        <div className="min-h-0 overflow-hidden">
+          <p className="pt-3 text-[15px] leading-[1.6] text-white/75">{answer}</p>
+        </div>
+      </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_320px] lg:gap-12">
-        {/* ── questions ── */}
-        <div className="min-w-0 border-t border-border">
-          <Accordion type="single" collapsible className="w-full">
-            {FAQS.map((faq, i) => (
-              <AccordionItem
-                key={faq.question}
-                value={`faq-${i}`}
-                className="border-b border-border"
-              >
-                <AccordionTrigger className="gap-6 py-5 text-left hover:no-underline md:py-6">
-                  <span className="flex min-w-0 items-baseline gap-4">
-                    <span className="w-6 shrink-0 font-[family-name:var(--font-geist-mono)] text-[11px] text-muted-foreground md:w-8">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="min-w-0 text-[16px] font-semibold leading-snug text-foreground md:text-[18px]">
-                      {faq.question}
-                    </span>
-                  </span>
-                </AccordionTrigger>
+      <CutCorner>
+        <span className="flex size-12 items-center justify-center rounded-full bg-black text-white transition-colors duration-500 group-hover:bg-lumen group-hover:text-lumen-foreground group-data-[open=true]:bg-lumen group-data-[open=true]:text-lumen-foreground">
+          <Plus
+            strokeWidth={1.75}
+            className="size-5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[open=true]:rotate-45"
+          />
+        </span>
+      </CutCorner>
+    </div>
+  );
+}
 
-                <AccordionContent className="pb-5 md:pb-6">
-                  <p className="max-w-[680px] pl-10 text-[14px] leading-[1.7] text-muted-foreground md:pl-12 md:text-[15px]">
-                    {faq.answer}
-                  </p>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+/* `labelled`: the "07 FAQ" label row, the title and the line under it. The /faq
+   page shows them; the home page turns them off and goes straight to the cards
+   (the title stays for screen readers). */
+/* `headingAs`: "h1" on /faq, where this section is the whole page. */
+export default function FAQSection({ labelled = true, headingAs = "h2" }) {
+  const [open, setOpen] = useState(0);
+
+  return (
+    <section id="faq" className="relative w-full py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-4 md:px-8">
+        {labelled ? (
+          <SectionHeader
+            as={headingAs}
+            index="07"
+            label="FAQ"
+            title="Frequently asked"
+            italic="questions."
+            description="Timelines, pricing, security and support — answered plainly."
+            className="mb-10 max-w-3xl"
+          />
+        ) : (
+          <h2 className="sr-only">Frequently asked questions</h2>
+        )}
+
+        <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+          {FAQS.map(({ question, answer }, i) => (
+            <Question
+              key={question}
+              id={`faq-answer-${i + 1}`}
+              question={question}
+              answer={answer}
+              open={open === i}
+              onToggle={() => setOpen(open === i ? -1 : i)}
+            />
+          ))}
         </div>
 
         {/* ── ask a human ── */}
-        <motion.aside
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          className="min-w-0 lg:sticky lg:top-24 lg:self-start"
-        >
-          <div className="rounded-2xl border border-border bg-muted/20 p-6">
-            <span className="inline-flex size-10 items-center justify-center rounded-xl bg-lumen">
-              <MessageSquare className="size-5 text-lumen-foreground" />
-            </span>
-
-            <h3
-              className="mt-4 text-[20px] font-bold leading-tight text-foreground"
-              style={{
-                fontFamily: "var(--font-display, 'Montserrat', sans-serif)",
-                letterSpacing: "-0.03em",
-              }}
+        <div className="mt-10 flex flex-col gap-6 md:mt-14 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+          <div className="lg:flex lg:items-center lg:gap-10">
+            <p
+              className="shrink-0 text-[24px] font-bold leading-[1.15] tracking-[-0.03em] text-foreground md:text-[28px]"
+              style={DISPLAY}
             >
               Still deciding?
-            </h3>
-
-            <p className="mt-2.5 text-[14px] leading-[1.7] text-muted-foreground">
+            </p>
+            <p className="mt-2 max-w-[520px] text-[15px] leading-[1.6] text-muted-foreground lg:mt-0">
               Describe what you are trying to build and we will tell you the
               approach we would take, the rough timeline, and whether we are
               genuinely the right people for it.
             </p>
+          </div>
 
+          <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3">
             <Link
               href="/contact-us"
-              className="group mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md bg-lumen px-5 py-3 text-[14px] font-semibold text-lumen-foreground transition-opacity hover:opacity-90"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-lumen px-6 text-[15px] font-semibold text-lumen-foreground transition-opacity hover:opacity-90"
             >
               Ask us directly
-              <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
-
             <Link
               href="/services"
-              className="mt-2.5 inline-flex w-full items-center justify-center rounded-md border border-border px-5 py-3 text-[14px] font-medium text-foreground transition-colors hover:bg-muted/40"
+              className="inline-flex h-12 items-center text-[15px] font-medium text-foreground underline-offset-4 hover:underline"
             >
               Browse services
             </Link>
           </div>
-        </motion.aside>
+        </div>
       </div>
-    </div>
-  </section>
-);
-
-export default FAQSection;
+    </section>
+  );
+}

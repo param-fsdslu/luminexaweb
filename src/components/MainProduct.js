@@ -1,416 +1,249 @@
 "use client";
 
 /**
- * Home · PropTech — "Transforming real estate with next-gen PropTech."
+ * Home · PropTech — "Transforming real estate with next-gen PropTech.", told
+ * over a city.
  *
- * One pinned, horizontally scrolling row. The stage holds the screen while
- * the reader scrolls down, and the row slides left at the same pace, so the
- * page reads sideways: the pitch (heading, one line of copy, a call to
- * action), then a card for each of three PropTech capabilities, then a wider
- * closing card with a call to action. The four cards share one height, and
- * each is a step wider than the one before, building to the close.
+ * The section holds the screen while the reader scrolls. It opens on the whole
+ * city from above (components/skyline, the same one that ends the page in the
+ * footer), edge to edge and without a word. Then clouds close over one half
+ * and the pitch slides in there, on plain white; for each capability after it
+ * clouds and text change sides, while the camera flies on over the city. Last,
+ * the clouds open on the whole city again, with the closing line and its call
+ * to action in the middle. Below lg there is no room for sides: the clouds
+ * close from the bottom and the texts take turns there.
  *
- * The pitch is as tall as the cards: heading and copy along the cards'
- * tops, and along their bottoms a numbered index of the four cards, each a
- * button that scrolls the row to its card; the card in view keeps its row
- * dark while the others step back.
- *
- * Every card is a full-bleed real photo with its text laid over the bottom,
- * the same frame, fade and type as the What's New cards above it (rounded
- * 28px, black-to-clear gradient, white display title, softer white copy).
- * The only motion besides the slide is each photo drifting a little inside
- * its frame, for depth. The photos are in full colour.
- *
- * Everything the scroll moves is set straight on the elements, not through
- * React state; only the index's active row changes state, once per card. With
- * prefers-reduced-motion nothing pins: the row is a plain horizontal scroller
- * with snap points.
- *
- * Images in /assets/proptech, all from Pixabay (Pixabay Content License,
- * free for commercial use), at 1280px:
- *   township-aerial   planned township, towers and red-roofed villas #7691774
- *   show-flat-living  staged living room, sand sofa and black table #9053405
- *   tower-modular     white modular residential tower against the sky #2179337
- *   new-homes-aerial  new homes along a road at golden hour, aerial #8188179
+ * Text and picture both trail the scroll a little, at the same pace (FOLLOW),
+ * so a text is only ever seen where the clouds are closed (the closing line
+ * brings its own bit of cloud). What moves with the
+ * scroll is set straight on the elements, not through React state.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from "framer-motion";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { FOLLOW, SkylineSpot } from "@/components/skyline/SkylineLayer";
 import { displayThinItalic } from "@/components/services/displayFonts";
+import { INNER, PAD, THEME } from "@/components/services/editorial/shell";
 
-const DISPLAY = { fontFamily: "var(--font-display, 'Montserrat', sans-serif)" };
-const EASE = [0.22, 1, 0.36, 1];
-
-/* the capabilities, one card each; `pos` keeps the subject in frame
-   when the landscape photo is cropped to the card. `size`: the card's width
-   and the photo's `sizes` (the photo is ~18% wider than its card, so it can
-   drift) */
-const SLIDES = [
+const CAPABILITIES = [
   {
     title: "Interactive site plans",
-    description:
-      "Tap any plot or unit for size, price, availability and documents.",
-    image: {
-      src: "/assets/proptech/township-aerial.webp",
-      alt: "Aerial view of a planned township: apartment towers, rows of red-roofed villas and a pool among the trees",
-      pos: "45% 50%",
-    },
-    // the narrowest
-    size: {
-      box: "w-[80vw] sm:w-[56vw] md:w-[42vw] lg:w-[34vw] xl:w-[460px]",
-      sizes: "(max-width: 640px) 96vw, (max-width: 1024px) 50vw, 550px",
-    },
+    description: "Tap any plot or unit for size, price, availability and documents.",
   },
   {
     title: "3D digital twins",
-    description:
-      "Photoreal towers and future phases, explorable before they're built.",
-    image: {
-      src: "/assets/proptech/tower-modular.webp",
-      alt: "A white modular residential tower, its stacked blocks set against a pale sky",
-      pos: "50% 62%",
-    },
-    // a step wider
-    size: {
-      box: "w-[84vw] sm:w-[64vw] md:w-[50vw] lg:w-[42vw] xl:w-[580px]",
-      sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 60vw, 690px",
-    },
+    description: "Photoreal towers and future phases, explorable before they're built.",
   },
   {
     title: "360° virtual tours",
     description: "Walk show flats and amenities remotely, on any device.",
-    image: {
-      src: "/assets/proptech/show-flat-living.webp",
-      alt: "A staged show-flat living room: a sand-coloured sofa, a round black table and an olive tree by the window",
-      pos: "50% 60%",
-    },
-    // wider again
-    size: {
-      box: "w-[88vw] sm:w-[72vw] md:w-[58vw] lg:w-[52vw] xl:w-[720px]",
-      sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 70vw, 850px",
-    },
   },
 ];
-/* the capabilities and the closing card */
-const CLOSING = {
-  title: "One platform for every launch",
-  src: "/assets/proptech/new-homes-aerial.webp",
-  alt: "Aerial view of new homes going up along a road at golden hour, with fields and a town beyond",
-  pos: "50% 55%",
-};
-const TOTAL = SLIDES.length + 1;
-/* the index rows: each card's title */
-const INDEX = [...SLIDES.map((s) => ({ title: s.title })), { title: CLOSING.title }];
-const pad2 = (v) => String(v).padStart(2, "0");
-const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+/* the stops of the scroll: the whole city, the pitch, each capability, the close */
+const STEPS = CAPABILITIES.length + 2;
+const isLeft = (stop) => stop % 2 === 1;
+/* at the first and the last the whole city shows, side to side */
+const isOpen = (stop) => stop === 0 || stop === STEPS;
 
-/* legibility from the bottom, as on the What's New cards */
-const Shade = () => (
-  <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
+/* where the camera is at each stop; it always turns the same way */
+const STOPS = [
+  { x: 0, y: 0, z: -100, dist: 4300, heading: 0, pitch: 74, fov: 32, mist: 1, depth: 4500, ground: 0, opacity: 0.94, rich: 1 },
+  { x: -350, z: 450, dist: 3000, heading: 22, pitch: 64 },
+  { x: -250, z: 250, dist: 2600, heading: 44, pitch: 58 },
+  // down among the towers, for the digital twins
+  { x: -100, y: 50, z: 70, dist: 760, heading: 66, pitch: 26, depth: 1500 },
+  { x: 150, y: 0, z: -150, dist: 2300, heading: 88, pitch: 52, depth: 4500 },
+  { x: 0, z: -100, dist: 3900, heading: 110, pitch: 72 },
+];
+const viewsWith = (aside) => STOPS.map((view, i) => ({ at: i / STEPS, ...view, aside: aside(i) }));
+const WIDE_VIEWS = viewsWith((i) => (isOpen(i) ? 0 : isLeft(i) ? -0.12 : 0.12));
+const TALL_VIEWS = viewsWith(() => 0);
+
+/* the clouds stay as they are for a while round every stop, and change between */
+const HOLD = 0.3;
+const cloudsWith = (sides) =>
+  STOPS.flatMap((_, i) => [
+    { at: (i - HOLD) / STEPS, ...sides(i) },
+    { at: (i + HOLD) / STEPS, ...sides(i) },
+  ]);
+const OPEN = [-0.5, 0.26];
+const CLOSED = [0.44, 0.26];
+const EDGE = [0, 0.2];
+const WIDE_CLOUDS = cloudsWith((i) => ({
+  left: !isOpen(i) && isLeft(i) ? CLOSED : OPEN,
+  right: !isOpen(i) && !isLeft(i) ? CLOSED : OPEN,
+  top: EDGE,
+  bottom: EDGE,
+}));
+const TALL_CLOUDS = cloudsWith((i) => ({ top: EDGE, bottom: isOpen(i) ? EDGE : [0.5, 0.22] }));
+
+const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
+const smooth = (t) => t * t * (3 - 2 * t);
+
+const TITLE = "font-[family-name:var(--im-display)] font-bold";
+const THIN = `${displayThinItalic.className} tracking-[-0.03em] text-foreground/80`;
+const COPY = "mt-3 text-[15px] leading-[1.6] text-[var(--im-muted)] lg:mt-5 lg:text-[18px]";
+
+/* white, thinning out evenly to nothing before its box ends */
+const CLOUD =
+  "radial-gradient(closest-side, rgb(255 255 255 / 0.94) 0%, rgb(255 255 255 / 0.9) 38%, rgb(255 255 255 / 0.62) 60%, rgb(255 255 255 / 0.24) 80%, rgb(255 255 255 / 0) 100%)";
+
+/* the capabilities are numbered, on lime */
+const Step = ({ n }) => (
+  <span className="mb-4 inline-flex size-10 items-center justify-center rounded-full bg-lumen text-[14px] font-semibold tabular-nums text-lumen-foreground lg:mb-5 lg:size-12 lg:text-[16px]">
+    {String(n).padStart(2, "0")}
+  </span>
 );
 
-const MainProduct = () => {
-  const reducedPref = useReducedMotion();
-  const reduced = !!reducedPref;
+/* one text, on its side of the screen */
+const Panel = ({ stop, set, children }) => (
+  <div
+    ref={set}
+    className={`absolute inset-0 flex items-end pb-28 opacity-0 lg:items-center lg:pb-10 ${PAD}`}
+    style={{ visibility: "hidden" }}
+  >
+    <div className={`${INNER} flex h-[calc(50svh-7rem)] w-full items-center lg:h-auto ${isLeft(stop) ? "" : "lg:justify-end"}`}>
+      <div className="w-full max-w-[520px] lg:max-w-[460px]">{children}</div>
+    </div>
+  </div>
+);
 
+export default function MainProduct() {
   const track = useRef(null);
-  const stage = useRef(null);
-  const row = useRef(null);
-  const parallax = useRef([]);
-  const geoRef = useRef(null);
-  const reducedRef = useRef(reduced);
-  reducedRef.current = reduced;
+  const panels = useRef([]);
 
-  const [geo, setGeo] = useState(null); // { vw, distance, cards: [{ left, width }] }
-  const [active, setActive] = useState(0);
-  const [near, setNear] = useState(false);
-
-  const { scrollYProgress } = useScroll({
-    target: track,
-    offset: ["start start", "end end"],
-  });
-
-  /* the row's place for progress p, and everything that follows from it */
-  const update = useCallback((p) => {
-    const g = geoRef.current;
-    if (!g || reducedRef.current || !row.current) return;
-    const x = -p * g.distance;
-    row.current.style.transform = `translate3d(${x}px, 0, 0)`;
-
-    /* each card's photo drifts inside its frame, by how far the card is from
-       the middle of the screen, never past the photo's spare width; the
-       nearest card sets the counter */
-    const mid = g.vw / 2 - x;
-    let best = 0;
-    let bestOff = Infinity;
-    g.cards.forEach((c, i) => {
-      const off = c.left + c.width / 2 - mid;
-      const el = parallax.current[i];
-      const lim = c.width * 0.08;
-      if (el) el.style.transform = `translate3d(${clamp(-off * 0.06, -lim, lim)}px, 0, 0)`;
-      if (Math.abs(off) < bestOff) {
-        bestOff = Math.abs(off);
-        best = i;
-      }
-    });
-    setActive((a) => (a === best ? a : best));
-  }, []);
-
-  useMotionValueEvent(scrollYProgress, "change", update);
-
-  /* the index: scroll the page (or, with reduced motion, the row) until
-     card i sits where the pitch starts */
-  const jumpTo = useCallback((i) => {
-    const g = geoRef.current;
-    const r = row.current;
-    const t = track.current;
-    if (!g || !r || !t || !g.cards[i]) return;
-    const left = g.cards[i].left - (parseFloat(getComputedStyle(r).paddingLeft) || 0);
-    if (reducedRef.current) {
-      r.scrollTo({ left, behavior: "smooth" });
-      return;
-    }
-    const p = clamp(left / Math.max(g.distance, 1), 0, 1);
-    const top = t.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + p * (t.offsetHeight - window.innerHeight), behavior: "smooth" });
-  }, []);
-
-  /* how far the row travels, and where each card sits in it */
-  useEffect(() => {
-    const r = row.current;
-    const s = stage.current;
-    if (!r || !s) return;
-    const measure = () => {
-      const g = {
-        vw: s.clientWidth,
-        distance: Math.max(r.offsetWidth - s.clientWidth, 0),
-        cards: [...r.querySelectorAll("[data-card]")].map((el) => ({
-          left: el.offsetLeft,
-          width: el.offsetWidth,
-        })),
-      };
-      geoRef.current = g;
-      setGeo(g);
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(r);
-    ro.observe(s);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (reduced) {
-      if (row.current) row.current.style.transform = "";
-      parallax.current.forEach((el) => el && (el.style.transform = ""));
-      return;
-    }
-    update(scrollYProgress.get());
-  }, [geo, reduced, update, scrollYProgress]);
-
-  /* the cards' photos load as the section comes near, not as each slides in */
   useEffect(() => {
     const el = track.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setNear(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "1200px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    let last = 0;
+    let now = null;
+    const way = () => {
+      const { top, height } = el.getBoundingClientRect();
+      return clamp01(-top / Math.max(height - window.innerHeight, 1)) * STEPS;
+    };
+    const place = () => {
+      panels.current.forEach((panel, i) => {
+        if (!panel) return;
+        const off = now - (i + 1); // how far from this text's stop, in stops
+        const shown = 1 - smooth(clamp01((Math.abs(off) - 0.24) / 0.17));
+        const from = isOpen(i + 1) || window.innerWidth < 1024 ? 0 : isLeft(i + 1) ? -1 : 1;
+        panel.style.visibility = shown > 0.01 ? "visible" : "hidden";
+        panel.style.opacity = shown;
+        panel.style.transform = still ? "" : `translate3d(${from * (1 - shown) * 70}px, ${from ? 0 : (1 - shown) * 16}px, 0)`;
+      });
+    };
+    const tick = (time) => {
+      const want = way();
+      const dt = Math.min((time - last) / 1000, 0.1);
+      last = time;
+      const next = now === null || still ? want : now + (want - now) * (1 - Math.exp(-FOLLOW * dt));
+      const settled = Math.abs(want - next) < 0.002 ? want : next;
+      if (settled !== now) {
+        now = settled;
+        place();
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    const near = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (!entry.isIntersecting) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    });
+    near.observe(el);
+    return () => {
+      near.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
-  const card =
-    "group relative isolate flex h-full max-h-[640px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[28px] bg-black text-white";
-
-  /* a photo filling its card, a little wider than the card so it can drift */
-  const photo = (i, src, alt, pos, sizes) => (
-    <div
-      ref={(el) => {
-        parallax.current[i] = el;
-      }}
-      className="absolute inset-y-0 -inset-x-[9%] -z-10 will-change-transform"
-    >
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        loading={near ? "eager" : "lazy"}
-        sizes={sizes}
-        style={{ objectPosition: pos }}
-        className="object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-      />
-    </div>
-  );
+  const set = (i) => (node) => {
+    panels.current[i] = node;
+  };
 
   return (
-    <section aria-labelledby="proptech-title" className="relative w-full">
-      {/* the track sets how long the row holds the screen: one screen, plus
-          however far the row has to travel */}
-      <div
-        ref={track}
-        className="relative"
-        style={
-          reduced
-            ? undefined
-            : { height: geo ? `calc(100svh + ${geo.distance}px)` : "100svh" }
-        }
-      >
-        <div
-          ref={stage}
-          className={`flex flex-col overflow-clip ${
-            reduced ? "relative py-14 md:py-20" : "sticky top-0 h-[100svh] pb-[116px] pt-10 md:pt-14"
-          }`}
-        >
-          {/* ================= the row ================= */}
-          <div
-            ref={row}
-            className={`relative flex w-max items-center gap-4 px-4 md:gap-5 md:px-[max(2rem,calc((100vw_-_80rem)/2_+_2rem))] ${
-              reduced
-                ? "h-[640px] w-auto snap-x snap-mandatory overflow-x-auto pb-4"
-                : "min-h-0 flex-1 will-change-transform"
-            }`}
+    <section
+      id="proptech"
+      aria-labelledby="proptech-title"
+      ref={track}
+      data-skyline-track
+      className="relative mt-16 h-[520vh] font-[family-name:var(--im-body)] text-[var(--im-ink)] antialiased"
+      style={THEME}
+    >
+      <div className="sticky top-0 h-svh overflow-hidden">
+        <SkylineSpot
+          along="track"
+          className="absolute inset-0 hidden lg:block"
+          soft={[0, 0, 0, 0]}
+          clouds={WIDE_CLOUDS}
+          views={WIDE_VIEWS}
+        />
+        <SkylineSpot
+          along="track"
+          className="absolute inset-0 lg:hidden"
+          soft={[0, 0, 0, 0]}
+          clouds={TALL_CLOUDS}
+          views={TALL_VIEWS}
+        />
+
+        <Panel stop={1} set={set(0)}>
+          <span className="text-[12px] font-medium uppercase tracking-[0.18em] text-[var(--im-muted)]">
+            PropTech
+          </span>
+          <h2
+            id="proptech-title"
+            className={`mt-3 text-[30px] leading-[1.08] tracking-[-0.04em] sm:text-[38px] lg:mt-4 lg:text-[44px] ${TITLE}`}
           >
-            {/* the pitch. From md up it is as tall as the cards: heading
-                and copy along their tops, the index of cards along
-                their bottoms, level with the cards' captions. On phones it is
-                one block. */}
-            <motion.div
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.7, ease: EASE }}
-              className="flex w-[84vw] shrink-0 snap-start flex-col justify-center self-center pr-2 sm:w-[60vw] md:h-full md:max-h-[640px] md:w-[44vw] md:justify-between md:py-8 md:pr-10 lg:w-[420px] xl:w-[460px]"
-            >
-              <div>
-                <span className="text-[12px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                  PropTech
-                </span>
-                <h2
-                  id="proptech-title"
-                  className="mt-4 text-[30px] font-bold leading-[1.08] text-foreground sm:text-[38px] lg:text-[44px]"
-                  style={{ ...DISPLAY, letterSpacing: "-0.04em" }}
-                >
-                  Transforming real estate with{" "}
-                  <span className={`${displayThinItalic.className} whitespace-nowrap tracking-[-0.03em] text-foreground/80`}>
-                    next-gen PropTech.
-                  </span>
-                </h2>
-                <p className="mt-5 max-w-[380px] text-[15px] leading-[1.65] text-muted-foreground [@media(max-height:820px)]:mt-3">
-                  One platform for developers and brokers, so buyers explore,
-                  shortlist and enquire before they ever visit the site.
-                </p>
-              </div>
+            Transforming real estate with{" "}
+            <span className={`${THIN} whitespace-nowrap`}>next-gen PropTech.</span>
+          </h2>
+          <p className={`max-w-[420px] ${COPY}`}>
+            One platform for developers and brokers, so buyers explore,
+            shortlist and enquire before they ever visit the site.
+          </p>
+        </Panel>
 
-              {/* the index of cards; the one in view stays dark, the
-                  others step back */}
-              <nav aria-label="PropTech capabilities" className="mt-8 md:mt-6">
-                <ol className="border-t border-border">
-                  {INDEX.map(({ title }, i) => {
-                    const on = active === i;
-                    return (
-                      <li key={title}>
-                        <button
-                          type="button"
-                          onClick={() => jumpTo(i)}
-                          aria-current={on ? "true" : undefined}
-                          className={`group/ix flex w-full items-center gap-4 border-b py-2.5 text-left text-[14px] font-semibold transition-colors duration-300 [@media(max-height:820px)]:py-1.5 ${
-                            on
-                              ? "border-foreground text-foreground"
-                              : "border-border text-foreground/40 hover:text-foreground"
-                          }`}
-                        >
-                          <span className="w-6 shrink-0 text-[12px] tabular-nums tracking-[0.16em]">
-                            {pad2(i + 1)}
-                          </span>
-                          <span className="flex-1">{title}</span>
-                          <ArrowRight className="size-4 shrink-0 transition-transform duration-300 group-hover/ix:translate-x-1" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </nav>
-            </motion.div>
+        {CAPABILITIES.map(({ title, description }, i) => (
+          <Panel key={title} stop={i + 2} set={set(i + 1)}>
+            <Step n={i + 1} />
+            <h3 className={`text-[26px] leading-[1.1] tracking-[-0.03em] sm:text-[32px] lg:text-[38px] ${TITLE}`}>
+              {title}
+            </h3>
+            <p className={`max-w-[400px] ${COPY}`}>{description}</p>
+          </Panel>
+        ))}
 
-            {/* the capabilities */}
-            {SLIDES.map(({ title, description, image, size }, i) => (
-              <article key={title} data-card className={`${card} ${size.box}`}>
-                {photo(i, image.src, image.alt, image.pos, size.sizes)}
-                <Shade />
-
-                <div className="p-6 sm:p-8">
-                  <span className="text-[12px] font-semibold tabular-nums tracking-[0.16em] text-white/60">
-                    {pad2(i + 1)}
-                  </span>
-                  <h3
-                    className="mt-2 text-[24px] font-bold leading-[1.08] sm:text-[28px]"
-                    style={{ ...DISPLAY, letterSpacing: "-0.035em" }}
-                  >
-                    {title}
-                  </h3>
-                  <p className="mt-3 max-w-[380px] text-[14px] leading-relaxed text-white/75">
-                    {description}
-                  </p>
-                </div>
-              </article>
-            ))}
-
-            {/* the closing card: everything on one platform */}
-            <article
-              data-card
-              className={`${card} w-[92vw] sm:w-[80vw] lg:w-[860px] xl:w-[900px]`}
-            >
-              {photo(
-                SLIDES.length,
-                CLOSING.src,
-                CLOSING.alt,
-                CLOSING.pos,
-                "(max-width: 1024px) 96vw, 1060px",
-              )}
-              <Shade />
-
-              <div className="flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                  <span className="text-[12px] font-semibold tabular-nums tracking-[0.16em] text-white/60">
-                    {pad2(TOTAL)}
-                  </span>
-                  <h3
-                    className="mt-2 text-[26px] font-bold leading-[1.05] sm:text-[34px] lg:text-[38px]"
-                    style={{ ...DISPLAY, letterSpacing: "-0.04em" }}
-                  >
-                    One platform for{" "}
-                    <span className={`${displayThinItalic.className} tracking-[-0.03em] text-white/80`}>
-                      every launch.
-                    </span>
-                  </h3>
-                </div>
-                <Link
-                  href="/contact-us"
-                  className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-lumen px-5 py-2.5 text-[14px] font-semibold text-lumen-foreground transition-colors hover:bg-lumen/90"
-                >
-                  Book a demo
-                  <ArrowUpRight className="size-4" />
-                </Link>
-              </div>
-            </article>
+        {/* the closing line, in the middle, on a soft bit of cloud */}
+        <div
+          ref={set(STEPS - 1)}
+          className={`absolute inset-0 flex items-center justify-center pb-10 text-center opacity-0 ${PAD}`}
+          style={{ visibility: "hidden" }}
+        >
+          <div className="relative">
+            <div
+              aria-hidden
+              className="absolute -inset-x-24 -inset-y-28 lg:-inset-x-64 lg:-inset-y-36"
+              style={{ background: CLOUD }}
+            />
+            <div className="relative">
+              <h3 className={`text-[30px] leading-[1.08] tracking-[-0.04em] sm:text-[38px] lg:text-[44px] ${TITLE}`}>
+                One platform for
+                <br />
+                <span className={`${THIN} whitespace-nowrap`}>every launch.</span>
+              </h3>
+              <Link
+                href="/contact-us"
+                className="mt-6 inline-flex w-fit items-center gap-1.5 rounded-full bg-lumen px-5 py-2.5 text-[14px] font-semibold text-lumen-foreground transition-colors hover:bg-lumen/90 lg:mt-8"
+              >
+                Book a demo
+                <ArrowUpRight className="size-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
     </section>
   );
-};
-
-export default MainProduct;
+}

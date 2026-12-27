@@ -176,9 +176,10 @@ const CONTENT = {
   modules: {
     label: "Services",
     itemLabel: "Service",
-    note: "Three ways in.",
-    title: "Three ways in.",
+    note: "Four ways in.",
+    title: "Four ways in.",
     hrefBase: "/services/website-app-development",
+    columns: 2,
     items: [
       {
         subSlug: "website-development",
@@ -200,6 +201,13 @@ const CONTENT = {
         description:
           "Custom storefronts, carts and checkout rules that match how you actually price and fulfil.",
         image: "/crm.jpg",
+      },
+      {
+        href: "/services/custom-web-application",
+        title: "Custom web applications",
+        description:
+          "Tailor-made web applications to match unique business workflows.",
+        image: "/cus.jpg",
       },
     ],
   },
@@ -286,7 +294,7 @@ const WebDevelopmentPage = ({ service }) => (
   <EditorialServicePage
     content={CONTENT}
     hero={<ViewportPreview />}
-    breadcrumb={service?.title?.trim() || "Website & App Development"}
+    breadcrumb={service?.title?.trim() || "Software & Application Development"}
   />
 );
 

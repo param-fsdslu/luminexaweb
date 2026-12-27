@@ -248,7 +248,7 @@ const ContactPage = () => {
     {
       icon: MapPin,
       title: "Location",
-      value: "1st Stage Banashankari, Bangalore, Karnataka",
+      value: "No. 3895, 80 Feet Rd, 1st Phase Girinagar, VHBCS Layout, BSK, Bengaluru, Karnataka 560050",
       description: "India",
     },
   ];

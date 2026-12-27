@@ -340,8 +340,8 @@ export default function PanoramaHero({ service }) {
     let inView = true;
     let first = true;
 
-    /* how far the pinned frame is through its stretch of the section: it
-       sticks below the navbar (its CSS top), and travels the section's height
+    /* how far the pinned screen is through its stretch of the section: it
+       sticks at its CSS top, and travels the section's height
        less its own */
     const readTarget = () => {
       const pinned = section.firstElementChild;
@@ -445,14 +445,16 @@ export default function PanoramaHero({ service }) {
     <section
       ref={sectionRef}
       aria-label="360° virtual tour preview"
-      className="relative"
+      data-hero
+      data-hero-screen="solid"
+      className="relative -mt-16"
       style={{ height: "340vh" }}
     >
-      {/* the same framed card as the home hero: pinned under the navbar, inset
-          a little from the page edges, with rounded corners */}
-      <div className="sticky top-16 h-[calc(100svh-4rem)] min-h-[520px] px-2 pb-2 pt-2 sm:px-3 md:px-4">
-        <div className="relative isolate h-full overflow-hidden rounded-[22px] text-white sm:rounded-[28px]">
-          {/* panorama, filling the card from the first frame */}
+      {/* like the home hero: it fills the screen, with the navbar lying clear
+          over it (Navbar.js looks for [data-hero-screen]) */}
+      <div className="sticky top-0 h-svh min-h-[560px]">
+        <div className="relative isolate h-full overflow-hidden text-white">
+          {/* panorama, filling the screen from the first frame */}
           <div className="absolute inset-0" style={{ background: "#10261c" }}>
             {glFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -483,7 +485,7 @@ export default function PanoramaHero({ service }) {
             {/* Every overlay column here uses the page's own container (max-w-7xl
                 with px-4 md:px-8 inside, as in VirtualTourPage's sections and the
                 footer), so the hero copy shares their left and right edges. */}
-            <div className="absolute inset-x-0 top-6 md:top-8">
+            <div className="absolute inset-x-0 top-20 md:top-24">
               <div className="mx-auto max-w-7xl px-4 md:px-8">
                 {/* bare text, no pill: a soft shadow keeps it legible on the sky */}
                 <nav className="inline-flex items-center gap-2 text-xs text-white/80 [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">

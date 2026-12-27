@@ -1,5 +1,6 @@
 "use client";
 
+import { SERVICE_NAMES } from "@/data/serviceNames";
 import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
@@ -96,14 +97,7 @@ const EnquiryForm = () => {
 
   const solutionOptions = useMemo(
     () => [
-      "Web Development",
-      "Mobile App",
-      "WebAR / AR Experience",
-      "Image Mapping",
-      "360 Virtual Tour",
-      "3D Immersive",
-      "AI & Automation",
-      "Cloud / Backend",
+      ...Object.values(SERVICE_NAMES),
       "Other",
     ],
     []

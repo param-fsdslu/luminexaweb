@@ -6,13 +6,14 @@ import nexai from'./nexai';
 import crmerpdevelopment from'./crmerpdevelopment';
 import customweb from './customweb.js';
 import { indiaSeo } from './seoIndia';
+import { SERVICE_NAMES } from './serviceNames';
 import { faqs as virtualTourFaqs } from './virtualTourFaqs';
 
 
 const services = [
   {
     slug: "mapping",
-    title: "Mapping",
+    title: SERVICE_NAMES.mapping,
     seo: indiaSeo({
       title: "Interactive Real Estate Mapping Solutions | Luminexa",
       description:
@@ -63,7 +64,7 @@ const services = [
   // ---------------------- nexAR ----------------------
   {
     slug: "augmented-reality",
-    title: "nexAR",
+    title: SERVICE_NAMES["augmented-reality"],
     seo: indiaSeo({
       title: "AR & WebAR Development Company India | Luminexa",
       description:
@@ -109,14 +110,14 @@ const services = [
       "Education AR books & learning models",
       "Event activations & exhibitions"
     ],
-    label: "webXR | Image tracking | Tap to place | InstantApp",
+    label: "nexAR | webXR | Image tracking | Tap to place | InstantApp",
     icon: "/camera.svg",
     color: "#111111",
     subServices: nexar
   },
   {
     slug: "360-virtual-tour",
-    title: "360 Virtual Tour ",
+    title: SERVICE_NAMES["360-virtual-tour"],
     seo: indiaSeo({
       title: "360° Virtual Tour Company in Bangalore, India | Luminexa",
       description:
@@ -171,7 +172,7 @@ const services = [
   // ---------------------- Artificial Intelligence ----------------------
   {
     slug: "artificial-intelligence",
-    title: "AI - Artificial Intelligence",
+    title: SERVICE_NAMES["artificial-intelligence"],
     seo: indiaSeo({
       title: "AI & Intelligent Business Solutions | Luminexa",
       description:
@@ -221,7 +222,7 @@ const services = [
   // ---------------------- CRM | ERP ----------------------
   {
     slug: "crm-erp",
-    title: "CRM | ERP System Development",
+    title: SERVICE_NAMES["crm-erp"],
     seo: indiaSeo({
       title: "Custom CRM & ERP Development in Bangalore & India | Luminexa",
       description:
@@ -278,7 +279,7 @@ const services = [
   // digital-twin and 3d-walkthroughs sub-pages redirect here (next.config.mjs).
   {
     slug: "3d-visualization",
-    title: "3D Immersive",
+    title: SERVICE_NAMES["3d-visualization"],
     seo: immersive3dSeo,
     description: "3D immersive experiences and digital twins that bring properties, interiors, and amenities to life.",
     image: "/assets/immersive/3d-immersive.webp",
@@ -306,7 +307,7 @@ const services = [
   // ---------------------- Website & App Development ----------------------
   {
     slug: "website-app-development",
-    title: "Website & App Development",
+    title: SERVICE_NAMES["website-app-development"],
     seo: indiaSeo({
       title: "Website & Mobile App Development Company in Bangalore | Luminexa",
       description:
@@ -328,7 +329,7 @@ const services = [
       secondary: "app development company",
       bangalore: ["web design company Bangalore"],
     }),
-    description: "Custom websites, mobile apps, e-commerce stores, and full-stack platforms.",
+    description: "Custom websites, mobile apps, e-commerce stores, full-stack platforms, and web applications tailored to your business workflows.",
     image: "/web.jpg",
     overview: `
       <p>We design and develop modern, high-performance websites and apps with a focus on UI/UX,
@@ -346,7 +347,7 @@ const services = [
       "E-commerce platforms",
       "Admin dashboards"
     ],
-    label: "Web & App Development",
+    label: "Websites | Mobile Apps | Custom Web Applications",
     icon: "Layout",
     color: "#111111",
     subServices: webdevelopment
@@ -356,6 +357,8 @@ const services = [
   {
     slug: "custom-web-application",
     title: "Custom Web Application",
+    /* listed under this service, not on a line of its own */
+    partOf: "website-app-development",
     seo: indiaSeo({
       title: "Custom Web App Development Company in Bangalore | Luminexa",
       description:
