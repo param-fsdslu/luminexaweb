@@ -7,9 +7,10 @@
  * public route: a route that sets only `title` inherits the root layout's
  * Open Graph block, which describes the homepage, so its share card would be wrong.
  *
- * No meta keywords: search engines ignore the tag (Bing treats stuffing it as a
- * spam signal), so the site does not emit one. Keyword lists left in the data
- * files are notes for copywriting, not output.
+ * Meta keywords: one site-wide list (keywords.js), which every page inherits from
+ * the root layout. Google ignores the tag and Bing treats stuffing it as a spam
+ * signal, so it stays out of here. Keyword lists left in the data files are notes
+ * for copywriting, not output.
  */
 
 export const SITE = "https://luminexa.in";

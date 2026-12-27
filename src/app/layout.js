@@ -21,6 +21,7 @@ import Script from "next/script";
 import "./globals.css";
 import SiteChrome from "./SiteChrome";
 import { SITE, SITE_NAME, LOCALE, DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { KEYWORDS } from "@/lib/keywords";
 
 /* -------------------------------------------------------------------------- */
 /*  Fonts                                                                      */
@@ -66,6 +67,7 @@ export const metadata = {
   /* Pages supply complete titles, so the template passes them through unchanged. */
   title: { default: SITE_TITLE, template: "%s" },
   description: SITE_DESCRIPTION,
+  keywords: KEYWORDS,
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME }],
   /* index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1.
