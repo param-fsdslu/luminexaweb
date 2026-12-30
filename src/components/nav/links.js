@@ -2,6 +2,7 @@
    the sheet on phones and tablets (MobileMenu). */
 import { Box, Camera, Cpu, Database, Layout, Map, ScanLine } from "lucide-react";
 import { SERVICE_NAMES } from "@/data/serviceNames";
+import { servicePath } from "@/data/servicePaths";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaXTwitter, FaYoutube } from "react-icons/fa6";
 
 export const NAV_ITEMS = [
@@ -9,11 +10,11 @@ export const NAV_ITEMS = [
   { href: "/case-studies", label: "Success Stories", desc: "Real results & launches" },
   { href: "/blogs", label: "Insights", desc: "Guides, articles & updates" },
   { href: "/careers", label: "Careers", desc: "Join our team" },
-  { href: "/portfolio", label: "Our Work", desc: "Python Developer Showcase" },
+  { href: "/portfolio", label: "Our Work", desc: "Coming soon" },
   { href: "/about-us", label: "About Nex", desc: "Who we are & why" },
 ];
 
-const service = (slug, icon) => ({ href: `/services/${slug}`, label: SERVICE_NAMES[slug], icon });
+const service = (slug, icon) => ({ href: servicePath(slug), label: SERVICE_NAMES[slug], icon });
 
 export const SERVICE_GROUPS = [
   {

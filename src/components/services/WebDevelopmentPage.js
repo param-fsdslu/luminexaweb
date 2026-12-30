@@ -294,7 +294,7 @@ const WebDevelopmentPage = ({ service }) => (
   <EditorialServicePage
     content={CONTENT}
     hero={<ViewportPreview />}
-    breadcrumb={service?.title?.trim() || "Software & Application Development"}
+    breadcrumb={service?.title?.trim() || "Software & Application Engineering"}
   />
 );
 

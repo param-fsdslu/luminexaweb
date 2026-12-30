@@ -39,6 +39,8 @@
   --color-lumen: var(--lumen);
   --color-lumen-foreground: var(--lumen-foreground);
 
+  --color-destructive: var(--destructive);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -346,8 +348,9 @@ body:has(.skyline-layer) .footer-mark-face {
 @media (prefers-reduced-motion: no-preference) {
   body:has(.skyline-layer) .site-footer {
     position: sticky;
+    /* not dvh: that changes as a phone browser's bars come and go, and the footer
+       would jump with them */
     top: calc(100vh - var(--footer-height, 9999px));
-    top: calc(100dvh - var(--footer-height, 9999px));
   }
   body:has(.skyline-layer) .footer-hold {
     height: 75vh;

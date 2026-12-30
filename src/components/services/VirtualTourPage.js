@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Bespoke page for /services/360-virtual-tour.
+ * Bespoke page for /solutions/360-virtual-tour-bangalore (once /services/360-virtual-tour).
  *
  * Rendered by the generic service route, which short-circuits to this component
  * for the `360-virtual-tour` slug and hands over the matching `serviceData`

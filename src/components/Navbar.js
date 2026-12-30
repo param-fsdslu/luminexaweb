@@ -10,10 +10,11 @@ import { Button } from "./ui/button";
 import DesktopMenu from "./nav/DesktopMenu";
 import MobileMenu from "./nav/MobileMenu";
 import Dock from "./nav/Dock";
+import { servicePath } from "@/data/servicePaths";
 
 // Pages whose hero fills the screen under the bar (it carries
 // [data-hero-screen]): there the bar is clear, with white text.
-const CLEAR_NAV_PATHS = ["/", "/services/360-virtual-tour"];
+const CLEAR_NAV_PATHS = ["/", servicePath("360-virtual-tour")];
 
 // Pages that need the frosted background on even at scroll-top, so the dark nav
 // text stays legible. (None now.)
@@ -163,12 +164,15 @@ const Navbar = ({ isScrolled }) => {
             </span>
           </Link>
 
-          {/* Large screens: Get Started (an arrow), and the bars that drop the menu */}
+          {/* Large screens: Get Started (an arrow), there only while the menu is
+              open, and the bars that drop the menu */}
           <div className="hidden items-center gap-4 lg:flex">
             <Link
               href="/getstarted"
               aria-label="Get Started"
-              className={`group flex h-10 w-[72px] items-center justify-center rounded-full bg-lumen outline-offset-4 focus-visible:!outline-2 ${
+              className={`group flex h-10 w-[72px] items-center justify-center rounded-full bg-lumen outline-offset-4 transition-[opacity,scale,visibility] duration-300 focus-visible:!outline-2 motion-reduce:transition-none ${
+                menuOpen ? "" : "invisible scale-90 opacity-0"
+              } ${
                 clear ? "focus-visible:!outline-white" : "focus-visible:!outline-foreground"
               }`}
             >

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Scroll-driven 360° panorama hero for /services/360-virtual-tour.
+ * Scroll-driven 360° panorama hero for /solutions/360-virtual-tour-bangalore.
  *
  * Port of the standalone "panorama-fov-260" prototype: a full-screen WebGL quad
  * that reprojects an equirectangular panorama. At the top of the section the
@@ -452,7 +452,7 @@ export default function PanoramaHero({ service }) {
     >
       {/* like the home hero: it fills the screen, with the navbar lying clear
           over it (Navbar.js looks for [data-hero-screen]) */}
-      <div className="sticky top-0 h-svh min-h-[560px]">
+      <div className="sticky top-0 h-lvh min-h-[560px]">
         <div className="relative isolate h-full overflow-hidden text-white">
           {/* panorama, filling the screen from the first frame */}
           <div className="absolute inset-0" style={{ background: "#10261c" }}>
@@ -481,7 +481,7 @@ export default function PanoramaHero({ service }) {
           </div>
 
           {/* ── intro: hero copy ─────────────────────────────────────────── */}
-          <div ref={introRef} className="absolute inset-0 text-white will-change-transform">
+          <div ref={introRef} className="absolute inset-x-0 top-0 h-svh min-h-[560px] text-white will-change-transform">
             {/* Every overlay column here uses the page's own container (max-w-7xl
                 with px-4 md:px-8 inside, as in VirtualTourPage's sections and the
                 footer), so the hero copy shares their left and right edges. */}
@@ -541,7 +541,7 @@ export default function PanoramaHero({ service }) {
             ref={outroRef}
             // pb-28 keeps the buttons clear of the site's bottom dock, which is
             // showing by the time this fades in.
-            className="absolute inset-x-0 bottom-0 pb-28 text-white"
+            className="absolute inset-x-0 bottom-[calc(100lvh-100svh)] pb-28 text-white"
             style={{ opacity: 0, visibility: "hidden" }}
           >
             <div className="mx-auto max-w-7xl px-4 md:px-8">

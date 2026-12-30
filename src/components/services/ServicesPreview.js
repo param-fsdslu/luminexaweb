@@ -21,6 +21,7 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import CutCorner from "@/components/CutCorner";
+import { servicePath } from "@/data/servicePaths";
 import { displayThinItalic } from "./displayFonts";
 import { INNER, PAD } from "./editorial/shell";
 
@@ -81,7 +82,7 @@ function Service({ service: { slug, title, description, image }, i }) {
       className={`${sideOf(i)} [--hinge:0%] [--roll:0deg] [--shown:1]`}
     >
       <Link
-        href={`/services/${slug}`}
+        href={servicePath(slug)}
         onFocus={(e) =>
           e.currentTarget.matches(":focus-visible") && e.currentTarget.scrollIntoView({ block: "center" })
         }

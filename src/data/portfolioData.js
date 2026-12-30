@@ -1,124 +1,195 @@
 /**
- * Portfolio entries.
+ * The projects on /portfolio.
  *
- * This file replaced an unrelated boilerplate file (a fictional "Alex Chen, Python
- * Developer") that nothing imported.
- *
- * /portfolio is still a "coming soon" page by choice, and renders only the
- * `type: "demo"` entries below. Client entries are kept here ready for when the
- * real portfolio launches — they are not shown anywhere yet.
- *
- * ─── HOW TO ADD A REAL PROJECT ───────────────────────────────────────────────
- * Copy the template at the bottom into `projects`, fill it in, and drop the image
- * into /public. To launch the full portfolio, render a grid over `projects` in
- * src/app/portfolio/page.js instead of the demos-only section.
- *
- * Entry shape:
- *   id          unique string, used as the React key
- *   type        "client" (real delivered work) or "demo" (something live on this site)
- *   title       what it is
- *   client      client or project name — omit for demos, or use "Under NDA"
- *   sector      e.g. "Real Estate", "Manufacturing"
- *   year        "2025"
- *   summary     one or two sentences on what was built and why
- *   services    string[] — matches the service names used elsewhere on the site
- *   image       path under /public
- *   href        where the card links (a live URL, a case study, or a service page)
- *   linkLabel   optional button text; defaults to "View project"
- *
- * Only claim results a client has approved in writing. Everything below is either
- * verifiable on this site or drawn from the published case study.
- * ─────────────────────────────────────────────────────────────────────────────
+ * To add one, copy an entry. `image` is a path under /public: until that file is
+ * there, the card shows `fallback` if it has one, or else a drawn cover
+ * (src/components/portfolio/Cover.js); once it is, the next build picks it up.
+ * `liveUrl` opens what was built; `website` is the developer's own site for the
+ * project, which is also where its picture comes from; `more` leads to a page of this site about it
+ * or about what was built. The page shows no categories, as asked.
  */
 
-const projects = [
-  /* ── Live demos: each of these is a working build on this site ── */
+export const portfolioData = [
   {
-    id: "demo-image-mapping",
-    type: "demo",
-    title: "Interactive plot map",
-    sector: "Real Estate",
-    summary:
-      "A master layout turned into a live sales tool — clickable plots with status, pricing, area and facing, and a phase switcher across the development.",
-    services: ["Image Mapping", "Plot Inventory", "Interactive Master Plan"],
-    image: "/map3d.jpg",
-    href: "/services/mapping/image-mapping",
-    linkLabel: "Open the demo",
-  },
-  {
-    id: "demo-digital-twin",
-    type: "demo",
-    title: "3D Immersive real estate experience",
-    sector: "Real Estate",
-    summary:
-      "Explore high-rise apartments and villa communities in 3D, preview interior choices, and discover routes through the development.",
-    services: ["3D Immersive", "Interior Customization", "Project Routing"],
-    image: "/assets/immersive/3d-immersive.webp",
-    href: "/services/3d-visualization",
-    linkLabel: "Explore the experience",
-  },
-  {
-    id: "demo-crm-erp",
-    type: "demo",
-    title: "CRM & ERP console",
-    sector: "Business Systems",
-    summary:
-      "Sales pipeline, inventory and finance in one interface, with KPI tiles and stage-by-stage drill-down across each module.",
-    services: ["CRM Development", "ERP Development", "Dashboards"],
-    image: "/crm.jpg",
-    href: "/services/crm-erp",
-    linkLabel: "Open the demo",
-  },
-  {
-    id: "demo-ai-automation",
-    type: "demo",
-    title: "AI automation runs",
-    sector: "Operations",
-    summary:
-      "Support, sales and back-office workflows stepped through end to end, including the confidence threshold that hands work back to a person.",
-    services: ["AI Agents", "Workflow Automation"],
-    image: "/nexai.jpg",
-    href: "/services/artificial-intelligence",
-    linkLabel: "Open the demo",
-  },
-
-  /* ── Delivered work ── */
-  {
-    id: "case-real-estate-visualization",
-    type: "client",
-    title: "Visualisation for a plotted development",
-    client: "Real estate developer",
-    sector: "Real Estate",
-    year: "2025",
-    summary:
-      "Image mapping, 360° virtual tours and drone visualisation combined into one presentation, so buyers could understand layout, access and surroundings without a site visit.",
+    id: 1,
+    title: "Jewel of Coorg",
+    client: "Aarde Projects",
+    location: "Coorg, Karnataka",
+    size: "16 acres, 108 villas",
+    industry: "Real Estate",
+    category: "Immersive Property Experience",
+    description:
+      "An immersive property exploration platform combining interactive plot mapping, panoramic virtual tours and centralized inventory management.",
     services: [
-      "Image Mapping",
-      "360 Virtual Tour",
-      "Drone Visualization",
-      "Interactive Project Presentation",
+      "Interactive Mapping",
+      "360° Virtual Tours",
+      "Aerial Visualization",
+      "Admin Dashboard",
+      "Location Intelligence"
     ],
-    image: "/blog4.jpg",
-    href: "/case-studies/lack-of-visualization-in-real-estate",
-    linkLabel: "Read the case study",
+    image: "/images/portfolio/jewel-of-coorg.webp",
+    fallback: "/immersive-3d-aerial.webp",
+    more: { href: "/blogs/immersive-3d-real-estate-web-app", label: "Read the story", short: "Read the story" },
+    liveUrl: "https://explore.thejewelofcoorg.com",
+    featured: true
   },
-
-  /* ── TEMPLATE — copy, fill in, and remove the comment markers ──
   {
-    id: "unique-id-here",
-    type: "client",
-    title: "What you built",
-    client: "Client name, or \"Under NDA\"",
-    sector: "Real Estate",
-    year: "2026",
-    summary: "One or two sentences: the problem, and what you delivered.",
-    services: ["Image Mapping", "CRM Development"],
-    image: "/your-image.jpg",
-    href: "/contact-us",
-    linkLabel: "View project",
+    id: 2,
+    title: "The Sunday Reserve",
+    client: "Aarde Projects",
+    location: "Dharwad, Karnataka",
+    industry: "Managed Farmland",
+    category: "Immersive Experiences",
+    description:
+      "An interactive farmland exploration experience connecting digital masterplans, ground-level virtual tours and surrounding location visuals.",
+    services: [
+      "Interactive Plot Mapping",
+      "360° Virtual Tours",
+      "Drone Videography",
+      "Inventory Management"
+    ],
+    image: "/images/portfolio/sunday-reserve.webp",
+    more: { href: "/solutions/360-virtual-tour-bangalore", label: "See how our 360° tours work", short: "Our 360° tours" },
+    liveUrl: null,
+    website: "https://thesundayreserve.in",
+    featured: true
   },
-  ──────────────────────────────────────────────────────────────── */
+  {
+    id: 3,
+    title: "Akshara Ananda",
+    client: "Akshara Projects",
+    location: "Near Hyderabad",
+    size: "150 acres, 105 farm estates",
+    industry: "Real Estate",
+    category: "Interactive Mapping",
+    description:
+      "A customized digital property exploration platform designed to enhance project presentation and simplify property discovery.",
+    services: [
+      "Interactive Mapping",
+      "Custom Web Application",
+      "Website Integration"
+    ],
+    image: "/images/portfolio/akshara-ananda.webp",
+    more: { href: "/solutions/interactive-plot-mapping", label: "See how plot mapping works", short: "Our plot mapping" },
+    liveUrl: "https://interactive.aksharaananda.com",
+    featured: true
+  },
+  {
+    id: 4,
+    title: "The Aurora Hills",
+    client: "House of Auroras",
+    location: "Dharwad, Karnataka",
+    industry: "Real Estate",
+    category: "Aerial Visualization",
+    description:
+      "An immersive aerial property experience connecting panoramic drone visuals, interactive layouts and surrounding road connectivity.",
+    services: [
+      "Aerial 360° Virtual Tours",
+      "Interactive Mapping",
+      "Location Intelligence"
+    ],
+    image: "/images/portfolio/aurora-hills.webp",
+    more: { href: "/solutions/360-virtual-tour-bangalore", label: "See how our 360° tours work", short: "Our 360° tours" },
+    liveUrl: null,
+    website: "https://www.theaurorahills.com",
+    featured: true
+  },
+  {
+    id: 5,
+    title: "Shades of Spring",
+    client: "Ashraya Holdings",
+    location: "Bengaluru, Karnataka",
+    industry: "Real Estate",
+    category: "Interactive Mapping",
+    description:
+      "A digital masterplan experience providing interactive plot exploration and centralized property information management.",
+    services: [
+      "Interactive Plot Mapping",
+      "Masterplan Design",
+      "Admin Dashboard",
+      "Digital Brochure"
+    ],
+    image: "/images/portfolio/shades-of-spring.webp",
+    more: { href: "/solutions/interactive-plot-mapping", label: "See how plot mapping works", short: "Our plot mapping" },
+    // "https://shadesofspringmap.ashrayaholdings.com" did not open on 2026-12-30 (no such address)
+    liveUrl: null,
+    featured: false
+  },
+  {
+    id: 6,
+    title: "Silver Kites Luxus",
+    client: "Essenn Infra",
+    industry: "Real Estate",
+    category: "Interactive Mapping",
+    description:
+      "An interactive property presentation platform designed to simplify plot discovery and digital project exploration.",
+    services: [
+      "Interactive Plot Mapping",
+      "Digital Masterplan",
+      "Property Inventory"
+    ],
+    image: "/images/portfolio/silver-kites-luxus.webp",
+    more: { href: "/solutions/interactive-plot-mapping", label: "See how plot mapping works", short: "Our plot mapping" },
+    liveUrl: null,
+    website: "https://silverkites.in",
+    featured: false
+  },
+  {
+    id: 7,
+    title: "Silver Kites Elite",
+    client: "Essenn Infra",
+    industry: "Real Estate",
+    category: "Interactive Mapping",
+    description:
+      "A digital property inventory and exploration system enabling interactive access to individual plot information.",
+    services: [
+      "Interactive Mapping",
+      "Inventory Management",
+      "Custom Web Application"
+    ],
+    image: "/images/portfolio/silver-kites-elite.webp",
+    more: { href: "/solutions/interactive-plot-mapping", label: "See how plot mapping works", short: "Our plot mapping" },
+    liveUrl: null,
+    website: "https://silverkites.in",
+    featured: false
+  },
+  {
+    id: 8,
+    title: "Triplovia",
+    industry: "Tourism & Hospitality",
+    category: "Web Development",
+    description:
+      "A tourism-focused digital platform combining modern website design with immersive virtual exploration experiences.",
+    services: [
+      "Website Development",
+      "UI/UX Design",
+      "360° Virtual Tour Integration"
+    ],
+    image: "/images/portfolio/triplovia.webp",
+    more: { href: "/services/website-app-development", label: "See how we build websites", short: "Our web work" },
+    liveUrl: "https://triplovia.com/en",
+    featured: false
+  }
 ];
 
-export default projects;
-export { projects };
+export const portfolioCategories = [
+  "All Works",
+  "Interactive Mapping",
+  "Immersive Property Experience",
+  "Immersive Experiences",
+  "Aerial Visualization",
+  "Web Development"
+];
+
+export const portfolioContent = {
+  heading: "Selected Works.",
+  description:
+    "A selection of digital experiences where innovation, design and engineering come together.",
+  viewAllText: "Explore All Works",
+  projectButtonText: "View Project",
+  liveDemoText: "Live Experience"
+};
+
+export const featuredProjects = portfolioData.filter(
+  (project) => project.featured
+);

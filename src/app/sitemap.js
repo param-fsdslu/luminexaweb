@@ -5,12 +5,14 @@
  * blog post, case study or open role appears here without touching this file.
  *
  * Only canonical, indexable URLs belong here. Left out on purpose, and noindexed in
- * their own metadata: /forgot-password, /portfolio (coming soon), /testimonials
+ * their own metadata: /forgot-password, /testimonials
  * (placeholder content), and the unlinked template pages /doc, /api-reference and
  * /guides. Closed roles (`active: false`) are left out too.
  */
 
 import services from "@/data/serviceData";
+import solutions from "@/data/solutions";
+import { hasMoved } from "@/data/servicePaths";
 import blogs from "@/data/blogData";
 import caseStudies from "@/data/caseStudyData";
 import { activeJobs } from "@/data/careerData";
@@ -22,6 +24,7 @@ const STATIC_PAGES = [
   { path: "/services", priority: 0.9 },
   { path: "/getstarted", priority: 0.8 },
   { path: "/contact-us", priority: 0.8 },
+  { path: "/portfolio", priority: 0.8 },
   { path: "/case-studies", priority: 0.7 },
   { path: "/blogs", priority: 0.7 },
   { path: "/about-us", priority: 0.6 },
@@ -45,12 +48,17 @@ export default function sitemap() {
   }));
 
   const servicePages = services.flatMap((service) => [
-    { url: `${SITE}/services/${service.slug}`, priority: 0.9 },
-    ...(service.subServices || []).map((sub) => ({
+    ...(hasMoved(service.slug) ? [] : [{ url: `${SITE}/services/${service.slug}`, priority: 0.9 }]),
+    ...(service.subServices || []).filter((sub) => !hasMoved(service.slug, sub.subSlug)).map((sub) => ({
       url: `${SITE}/services/${service.slug}/${sub.subSlug}`,
       priority: 0.8,
     })),
   ]);
+
+  const solutionPages = solutions.map(({ slug }) => ({
+    url: `${SITE}/solutions/${slug}`,
+    priority: 0.9,
+  }));
 
   const blogPages = blogs.map((post) => ({
     url: `${SITE}/blogs/${post.slug}`,
@@ -68,5 +76,5 @@ export default function sitemap() {
     priority: 0.3,
   }));
 
-  return [...pages, ...servicePages, ...blogPages, ...caseStudyPages, ...careerPages];
+  return [...pages, ...servicePages, ...solutionPages, ...blogPages, ...caseStudyPages, ...careerPages];
 }

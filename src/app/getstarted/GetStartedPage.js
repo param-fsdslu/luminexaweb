@@ -1,10 +1,19 @@
 "use client";
 
+/**
+ * /getstarted: the project enquiry. What happens next and a photo on the left, the
+ * form on the right (on a phone the form comes straight after the title).
+ *
+ * A sent form becomes a lead in the CRM's `leads` collection: the field names and
+ * the shape of that record are the CRM's, so don't change them here alone.
+ */
+
 import { SERVICE_NAMES } from "@/data/serviceNames";
-import React, { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 import { db } from "@/firebase";
 import { getTrackingIds, trackConversion } from "@/lib/siteAnalytics";
 import PhoneField, {
@@ -13,69 +22,48 @@ import PhoneField, {
   toE164,
   validatePhone,
 } from "@/components/forms/PhoneField";
-import {
-  FIELD,
-  FIELD_ERROR,
-  SELECT,
-  TEXTAREA,
-} from "@/components/forms/fieldStyles";
+import { ERROR_TEXT, FIELD, LABEL, TEXTAREA, fieldClass } from "@/components/forms/fieldStyles";
 import ConsentCheckbox, {
   CONSENT_DOCS,
   CONSENT_TEXT,
   CONSENT_VERSION,
 } from "@/components/forms/ConsentCheckbox";
-
+import CtaBar from "@/components/CtaBar";
+import { displayThinItalic } from "@/components/services/displayFonts";
+import { INNER, PAD } from "@/components/services/editorial/shell";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
-import {
-  Send,
-  CheckCircle2,
-  Sparkles,
-  Clock,
-  ShieldCheck,
-  Rocket,
-  ArrowUpRight,
-  Phone,
-  Mail,
-  User2,
-  Building2,
-  Briefcase,
-} from "lucide-react";
-
-const fadeUp = {
-  initial: { opacity: 0, y: 18 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
+const DISPLAY = {
+  fontFamily: "var(--font-display, 'Montserrat', sans-serif)",
+  letterSpacing: "-0.03em",
 };
+const THIN = `${displayThinItalic.className} tracking-[-0.03em] text-foreground/80`;
 
-const cx = (...classes) => classes.filter(Boolean).join(" ");
+const SOLUTIONS = [...Object.values(SERVICE_NAMES), "Other"];
 
-const SectionBg = () => (
-  <div className="absolute inset-0 -z-10 overflow-hidden">
-    <div className="absolute inset-0 bg-background" />
-    <div
-      className="absolute inset-0 opacity-[0.03]"
-      style={{
-        backgroundImage:
-          "linear-gradient(to right, rgba(0,0,0,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.14) 1px, transparent 1px)",
-        backgroundSize: "58px 58px",
-      }}
-    />
-    <div className="absolute -top-24 -left-24 h-[340px] w-[340px] rounded-full bg-primary/10 blur-3xl" />
-    <div className="absolute -bottom-24 -right-20 h-[380px] w-[380px] rounded-full bg-secondary/10 blur-3xl" />
+const NEXT_STEPS = [
+  ["We read it", "Someone from our team replies within 24 hours."],
+  ["We talk it through", "A short call about your goals, timeline and scope."],
+  ["You get a proposal", "What we would build, in what order, and what it costs."],
+];
+
+/* one labelled field, with its error */
+const Field = ({ id, label, required, error, className = "", children }) => (
+  <div className={`min-w-0 space-y-1.5 ${className}`}>
+    <label htmlFor={id} className={LABEL}>
+      {label} {required ? <span className="text-destructive">*</span> : null}
+    </label>
+    {children}
+    {error ? (
+      <p id={`${id}-error`} className={ERROR_TEXT}>
+        {error}
+      </p>
+    ) : null}
   </div>
 );
 
-const trustPoints = [
-  { icon: Clock, label: "24-hour response" },
-  { icon: ShieldCheck, label: "Scope-based planning" },
-  { icon: Sparkles, label: "Clean proposal flow" },
-];
-
-const EnquiryForm = () => {
+const GetStartedPage = () => {
   const [formData, setFormData] = useState({
     name: "",
     company: "",
@@ -94,24 +82,6 @@ const EnquiryForm = () => {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-
-  const solutionOptions = useMemo(
-    () => [
-      ...Object.values(SERVICE_NAMES),
-      "Other",
-    ],
-    []
-  );
-
-  const quickTags = useMemo(
-    () => [
-      "Requirement Intake",
-      "Scope-Based Planning",
-      "Proposal Ready",
-      "Professional Discussion",
-    ],
-    []
-  );
 
   const validateForm = () => {
     const newErrors = {};
@@ -214,10 +184,6 @@ const EnquiryForm = () => {
       });
 
       setErrors({});
-
-      setTimeout(() => {
-        setSubmitted(false);
-      }, 3000);
     } catch (error) {
       console.error("Error submitting lead:", error);
       setSubmitError(
@@ -228,426 +194,256 @@ const EnquiryForm = () => {
     }
   };
 
-  /* Field styling is shared across every form — see components/forms/fieldStyles. */
-  const inputClass = FIELD;
-  const inputClassError = FIELD_ERROR;
-  const textareaClass = cx(TEXTAREA, "min-h-[110px]");
-  const selectClass = SELECT;
+  /* the thank-you takes the form's place, so the focus goes there too */
+  const thanksRef = useRef(null);
+  useEffect(() => {
+    if (!submitted) return;
+    thanksRef.current?.focus({ preventScroll: true });
+    thanksRef.current?.scrollIntoView({ block: "center" });
+  }, [submitted]);
+
+  /* what an <input> needs to belong to its <Field> */
+  const text = (name) => ({
+    id: `lead-${name}`,
+    name,
+    value: formData[name],
+    onChange: handleChange,
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `lead-${name}-error` : undefined,
+  });
 
   return (
-    <section className="relative min-h-screen overflow-hidden py-4 sm:py-6 md:py-8">
-      <SectionBg />
+    <main className={`bg-background ${PAD} pb-20 pt-8 md:pb-28 md:pt-14`}>
+      <div className={`${INNER} grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:gap-y-10`}>
+        <header>
+          <h1 className="text-[30px] font-bold leading-[1.08] text-foreground sm:text-[38px] lg:text-[44px]" style={DISPLAY}>
+            Tell us what you want <span className={`${THIN} whitespace-nowrap`}>to build.</span>
+          </h1>
+          <p className="mt-4 max-w-[460px] text-[16px] leading-[1.6] text-muted-foreground md:text-[17px]">
+            A few details are enough. We will come back with the right approach, whether it is a virtual tour, an
+            interactive map, an AI workflow or custom software.
+          </p>
+        </header>
 
-      <div className="mx-auto max-w-7xl px-3 sm:px-4 md:px-5">
-        {/* ============ HEADER / HERO (unchanged) ============ */}
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] md:rounded-[26px] border border-border/60 bg-gradient-to-br from-foreground to-foreground/90 text-background"
+        {/* the form */}
+        <section
+          id="enquiry-form"
+          aria-label="Project enquiry"
+          className="rounded-[24px] bg-neutral-100 p-5 sm:p-8 md:rounded-[28px] lg:row-span-2 lg:p-10"
         >
-          <div className="absolute inset-0 opacity-[0.08]">
+          {submitted ? (
             <div
-              className="h-full w-full"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, rgba(255,255,255,0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.35) 1px, transparent 1px)",
-                backgroundSize: "42px 42px",
-              }}
-            />
-          </div>
-
-          <div className="relative z-10 px-4 py-6 sm:px-6 sm:py-7 md:px-8 md:py-8 lg:px-10 lg:py-10">
-            <div className="max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur">
-                  Enquiry
-                </Badge>
-
-                <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] text-white/75">
-                  <Sparkles className="size-3.5 text-white/90" />
-                  Professional requirement intake
-                </span>
-              </div>
-
-              {/* the page's one H1 (same look as before, when it was an h2) */}
-              <h1 className="mt-3 text-[24px] leading-tight sm:text-[34px] md:text-[44px] lg:text-[52px] font-semibold tracking-[-0.04em] text-white">
-                Where Innovation Meets Excellence
-              </h1>
-
-              <p className="mt-3 max-w-2xl text-[11px] sm:text-[13px] md:text-[14px] leading-5 sm:leading-6 text-white/80">
-                Whether you're looking for a website, mobile app, 3D visualization, digital twin, AI-powered solution, or custom software, we're here to help. Fill in a few details, and we'll get back to you with the best approach.
+              ref={thanksRef}
+              tabIndex={-1}
+              role="status"
+              className="flex h-full min-h-[420px] flex-col items-center justify-center text-center outline-none"
+            >
+              <span className="flex size-16 items-center justify-center rounded-full bg-lumen text-lumen-foreground">
+                <Check aria-hidden strokeWidth={2.6} className="size-7" />
+              </span>
+              <p className="mt-6 text-[26px] font-bold leading-[1.12] text-foreground sm:text-[32px]" style={DISPLAY}>
+                Thank you. We have it.
               </p>
-
-              
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ============ STATS + TAGS (unchanged) ============ */}
-        <section className="mt-4 grid grid-cols-1 lg:grid-cols-[.9fr_1.1fr] gap-3 sm:gap-4">
-          <div className="rounded-[18px] sm:rounded-[22px] border border-border/60 bg-background/70 px-3 py-3 sm:px-5 sm:py-4">
-            <div className="grid grid-cols-3 gap-2 sm:gap-4">
-              <div>
-                <div className="text-[15px] sm:text-[22px] md:text-[26px] font-semibold tracking-tight text-foreground">
-                  24h
-                </div>
-                <div className="mt-1 text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Response Window
-                </div>
-              </div>
-
-              <div>
-                <div className="text-[15px] sm:text-[22px] md:text-[26px] font-semibold tracking-tight text-foreground">
-                  Clear
-                </div>
-                <div className="mt-1 text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Scope Review
-                </div>
-              </div>
-
-              <div>
-                <div className="text-[15px] sm:text-[22px] md:text-[26px] font-semibold tracking-tight text-foreground">
-                  Ready
-                </div>
-                <div className="mt-1 text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                  Proposal Flow
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-[18px] sm:rounded-[22px] border border-border/60 bg-background/70 px-3 py-3 sm:px-5 sm:py-4 flex flex-wrap gap-2">
-            {quickTags.map((tag, index) => (
-              <span
-                key={index}
-                className="rounded-full border border-border bg-muted/20 px-3 py-1 text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-foreground"
+              <p className="mt-3 max-w-sm text-[16px] leading-[1.6] text-muted-foreground">
+                Our team will get back to you within 24 hours.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSubmitted(false)}
+                className="mt-7 text-[15px] font-medium text-foreground underline underline-offset-4"
               >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* ====== PROJECT GUIDANCE + PROJECT DETAILS (redesigned: image left, form right) ====== */}
-        <section className="mt-8 grid grid-cols-1 overflow-hidden rounded-[20px] sm:rounded-[24px] border border-border/60 bg-background/70 shadow-sm backdrop-blur lg:grid-cols-2">
-          {/* LEFT — image + guidance text */}
-          <motion.div
-            id="project-guidance"
-            initial={{ opacity: 0, x: -16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45 }}
-            className="relative min-h-[280px] lg:min-h-full"
-          >
-            <Image
-              src="/to.jpg"
-              alt="Luminexa — immersive 3D & digital product work"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-foreground via-foreground/60 to-foreground/20" />
-
-            <div className="absolute inset-0 flex flex-col justify-between p-6 text-background sm:p-8 lg:p-10">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] backdrop-blur">
-                <Rocket className="size-3.5" />
-                Project Guidance
-              </span>
-
-              <div>
-                <h3 className="text-[24px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[30px] lg:text-[36px]">
-                  Let's Build Something 
-                  <br />
-                  Extraordinary
-                </h3>
-
-                <p className="mt-3 max-w-sm text-[12px] leading-5 text-background/80 sm:text-[13px]">
-                  Share a few details about your project and we’ll get back to
-                  you within 24 hours.
-                </p>
-
-                <div className="mt-5 flex flex-col gap-2">
-                  {trustPoints.map(({ icon: Icon, label }) => (
-                    <div
-                      key={label}
-                      className="flex items-center gap-2 text-[12px] text-background/85"
-                    >
-                      <Icon className="size-4 shrink-0 text-lumen" />
-                      {label}
-                    </div>
+                Send another enquiry
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+              <fieldset className="min-w-0 sm:col-span-2">
+                <legend className="text-[20px] font-bold leading-[1.2] text-foreground md:text-[22px]" style={DISPLAY}>
+                  What do you need?
+                </legend>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {SOLUTIONS.map((name) => (
+                    <label key={name} className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name="solutionType"
+                        value={name}
+                        checked={formData.solutionType === name}
+                        onChange={handleChange}
+                        className="peer sr-only"
+                      />
+                      <span className="flex min-h-11 items-center rounded-full bg-background px-4 py-2 text-[14px] font-medium leading-[1.3] text-foreground transition-colors hover:bg-lumen/35 peer-checked:bg-lumen peer-checked:text-lumen-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foreground">
+                        {name}
+                      </span>
+                    </label>
                   ))}
                 </div>
-              </div>
-            </div>
-          </motion.div>
+              </fieldset>
 
-          {/* RIGHT — project details form */}
-          <motion.div
-            id="enquiry-form"
-            initial={{ opacity: 0, x: 16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45 }}
-            className="px-5 py-4 sm:px-7 sm:py-5 md:px-9 md:py-6"
-          >
-            {submitted ? (
-              <motion.div
-                initial={{ scale: 0.96, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.25 }}
-                className="flex h-full min-h-[420px] flex-col items-center justify-center text-center"
-              >
-                <div className="flex size-16 items-center justify-center rounded-full bg-primary/10">
-                  <CheckCircle2 className="size-9 text-primary" />
-                </div>
-                <p className="mt-4 text-[18px] font-semibold text-foreground">
-                  Thank you! We received your enquiry.
-                </p>
-                <p className="mt-2 max-w-sm text-[13px] leading-6 text-muted-foreground">
-                  Our team will get back to you shortly with the next steps.
-                </p>
-              </motion.div>
-            ) : (
-              <>
-                <div className="mb-5">
-                  <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                    <Sparkles className="size-3.5 text-primary" />
-                    Project Details
-                  </div>
-                  <h3 className="mt-2 text-[18px] font-semibold tracking-tight text-foreground sm:text-[22px]">
-                    Tell us about your project
-                  </h3>
-                  <p className="mt-1 text-[12px] text-muted-foreground">
-                    Fields marked <span className="text-destructive">*</span> are
-                    required.
+              <p className="mt-4 text-[20px] font-bold leading-[1.2] text-foreground sm:col-span-2 md:text-[22px]" style={DISPLAY}>
+                Where can we reach you?
+              </p>
+
+              <Field id="lead-name" label="Full name" required error={errors.name}>
+                <Input {...text("name")} autoComplete="name" placeholder="Your full name" className={fieldClass(Boolean(errors.name))} />
+              </Field>
+              <Field id="lead-email" label="Email" required error={errors.email}>
+                <Input
+                  {...text("email")}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@company.com"
+                  className={fieldClass(Boolean(errors.email))}
+                />
+              </Field>
+
+              <div className="min-w-0 sm:col-span-2">
+                <PhoneField
+                  id="lead-mobile"
+                  country={formData.country}
+                  number={formData.mobile}
+                  onCountryChange={(country) => {
+                    setFormData((p) => ({ ...p, country }));
+                    setErrors((p) => ({ ...p, mobile: "" }));
+                  }}
+                  onNumberChange={(mobile) => {
+                    setFormData((p) => ({ ...p, mobile }));
+                    setErrors((p) => ({ ...p, mobile: "" }));
+                  }}
+                  error={errors.mobile}
+                  labelClass={LABEL}
+                />
+              </div>
+
+              <Field id="lead-company" label="Company">
+                <Input {...text("company")} autoComplete="organization" placeholder="Company or brand" className={FIELD} />
+              </Field>
+              <Field id="lead-designation" label="Designation">
+                <Input
+                  {...text("designation")}
+                  autoComplete="organization-title"
+                  placeholder="Founder, manager, etc."
+                  className={FIELD}
+                />
+              </Field>
+
+              <Field id="lead-details" label="About the project" className="sm:col-span-2">
+                <Textarea
+                  {...text("details")}
+                  placeholder="Location, size, timeline, and anything you have seen and liked"
+                  className={TEXTAREA}
+                />
+              </Field>
+
+              <div className="sm:col-span-2">
+                <ConsentCheckbox
+                  id="lead-consent"
+                  checked={formData.consent}
+                  onChange={(consent) => {
+                    setFormData((p) => ({ ...p, consent }));
+                    setErrors((p) => ({ ...p, consent: "" }));
+                  }}
+                  error={errors.consent}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="group flex h-14 w-full items-center justify-center gap-2 rounded-full bg-lumen px-8 text-[16px] font-semibold text-lumen-foreground outline-offset-4 focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-60 sm:w-auto"
+                >
+                  {isSubmitting ? "Sending..." : "Send enquiry"}
+                  <ArrowUpRight
+                    aria-hidden
+                    strokeWidth={2.6}
+                    className="size-5 transition-[rotate] duration-300 group-hover:rotate-45 motion-reduce:transition-none"
+                  />
+                </button>
+                {submitError ? (
+                  <p role="alert" className={`mt-3 ${ERROR_TEXT}`}>
+                    {submitError}
                   </p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label className="text-[13px] font-medium text-foreground">
-                      Full Name <span className="text-destructive">*</span>
-                    </label>
-                    <div className="relative">
-                      <User2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        placeholder="Your full name"
-                        className={cx(
-                          errors.name ? inputClassError : inputClass,
-                          "pl-9"
-                        )}
-                      />
-                    </div>
-                    {errors.name && (
-                      <p className="text-xs text-destructive">{errors.name}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[13px] font-medium text-foreground">
-                      Company Name
-                    </label>
-                    <div className="relative">
-                      <Building2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        name="company"
-                        value={formData.company}
-                        onChange={handleChange}
-                        placeholder="Company / Brand"
-                        className={cx(inputClass, "pl-9")}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[13px] font-medium text-foreground">
-                      Designation
-                    </label>
-                    <div className="relative">
-                      <Briefcase className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        name="designation"
-                        value={formData.designation}
-                        onChange={handleChange}
-                        placeholder="Founder, Manager, etc."
-                        className={cx(inputClass, "pl-9")}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[13px] font-medium text-foreground">
-                      Solution Type
-                    </label>
-                    <div className="relative">
-                      <select
-                        name="solutionType"
-                        value={formData.solutionType}
-                        onChange={handleChange}
-                        className={selectClass}
-                      >
-                        <option value="">Select a solution type</option>
-                        {solutionOptions.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                      <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                        ▾
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* full width: it has the row to itself, above the phone */}
-                  <div className="space-y-1.5 sm:col-span-2">
-                    <label className="text-[13px] font-medium text-foreground">
-                      Email ID <span className="text-destructive">*</span>
-                    </label>
-                    <div className="relative">
-                      <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="you@company.com"
-                        className={cx(
-                          errors.email ? inputClassError : inputClass,
-                          "pl-9"
-                        )}
-                      />
-                    </div>
-                    {errors.email && (
-                      <p className="text-xs text-destructive">{errors.email}</p>
-                    )}
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <PhoneField
-                      id="lead-mobile"
-                      country={formData.country}
-                      number={formData.mobile}
-                      onCountryChange={(country) => {
-                        setFormData((p) => ({ ...p, country }));
-                        setErrors((p) => ({ ...p, mobile: "" }));
-                      }}
-                      onNumberChange={(mobile) => {
-                        setFormData((p) => ({ ...p, mobile }));
-                        setErrors((p) => ({ ...p, mobile: "" }));
-                      }}
-                      error={errors.mobile}
-                      labelClass="text-[13px] font-medium text-foreground"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5 sm:col-span-2">
-                    <label className="text-[13px] font-medium text-foreground">
-                      Additional Details
-                    </label>
-                    <Textarea
-                      name="details"
-                      value={formData.details}
-                      onChange={handleChange}
-                      placeholder="Scope, references, timeline, expected deliverables..."
-                      className={textareaClass}
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <ConsentCheckbox
-                      id="lead-consent"
-                      checked={formData.consent}
-                      onChange={(consent) => {
-                        setFormData((p) => ({ ...p, consent }));
-                        setErrors((p) => ({ ...p, consent: "" }));
-                      }}
-                      error={errors.consent}
-                    />
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="mt-1 h-12 rounded-md text-sm font-semibold sm:col-span-2"
-                  >
-                    <Send className="mr-2 size-4" />
-                    {isSubmitting ? "Submitting..." : "Submit Enquiry"}
-                  </Button>
-
-                  {submitError && (
-                    <p
-                      role="alert"
-                      className="text-center text-xs text-destructive sm:col-span-2"
-                    >
-                      {submitError}
-                    </p>
-                  )}
-
-                  <div className="flex items-center gap-2 text-[11px] leading-5 text-muted-foreground sm:col-span-2">
-                    <ArrowUpRight className="size-3.5 shrink-0 text-primary" />
-                    Your information is secure. We never share your details with third parties.
-                  </div>
-                </form>
-              </>
-            )}
-          </motion.div>
-        </section>
-
-        {/* ============ FINAL CTA (unchanged) ============ */}
-        <section className="mt-14 mb-6">
-          <div className="relative overflow-hidden rounded-[20px] sm:rounded-[26px] border border-border/60 bg-foreground text-background">
-            <div className="absolute inset-0 opacity-[0.06]">
-              <div
-                className="h-full w-full"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(to right, rgba(255,255,255,0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.35) 1px, transparent 1px)",
-                  backgroundSize: "42px 42px",
-                }}
-              />
-            </div>
-
-            <div className="relative z-10 px-4 py-6 sm:px-6 md:px-8 md:py-9 text-center">
-              <p className="text-[10px] sm:text-[12px] uppercase tracking-[0.18em] text-background/70">
-                Ready to move ahead
-              </p>
-
-              <h2 className="mt-3 text-[20px] sm:text-[28px] md:text-[36px] font-semibold tracking-tight text-background">
-                Empowering Businesses Through Technology
-              </h2>
-
-              <p className="mx-auto mt-3 max-w-2xl text-[11px] sm:text-[13px] md:text-[14px] leading-5 sm:leading-6 text-background/75">
-                From concept to launch, we build scalable, high-performance digital solutions tailored to your business.
-              </p>
-
-              <div className="mt-6 flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center">
-                <Button
-                  asChild
-                  variant="secondary"
-                  className="rounded-full px-5 w-full sm:w-auto"
-                >
-                  <a href="/portfolio">Explore Portfolio</a>
-                </Button>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  className="rounded-full px-5 border-background/20 bg-transparent text-background hover:bg-background/10 w-full sm:w-auto"
-                >
-                  <a href="/contact-us">Contact Us</a>
-                </Button>
+                ) : null}
+                <p className="mt-4 text-[13px] leading-[1.6] text-muted-foreground">
+                  We never share your details with third parties.
+                </p>
               </div>
-            </div>
-          </div>
+            </form>
+          )}
         </section>
+
+        {/* what happens next */}
+        <aside>
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[24px] md:rounded-[28px]">
+            <Image
+              src="/to.jpg"
+              alt="A person's face lit by a screen in the dark"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 540px"
+              className="object-cover"
+            />
+          </div>
+
+          <h2 className="mt-8 text-[22px] font-bold leading-[1.15] text-foreground md:text-[26px]" style={DISPLAY}>
+            What happens next
+          </h2>
+          <ol className="mt-5 space-y-5">
+            {NEXT_STEPS.map(([title, line], i) => (
+              <li key={title} className="flex gap-4">
+                <span
+                  aria-hidden
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lumen text-[14px] font-bold text-lumen-foreground"
+                >
+                  {i + 1}
+                </span>
+                <span>
+                  <span className="block text-[16px] font-semibold text-foreground">{title}</span>
+                  <span className="mt-0.5 block text-[15px] leading-[1.55] text-muted-foreground">{line}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <h2 className="mt-10 text-[22px] font-bold leading-[1.15] text-foreground md:text-[26px]" style={DISPLAY}>
+            Rather talk now?
+          </h2>
+          <div className="mt-4 flex flex-col items-start gap-3 text-[16px] font-medium text-foreground">
+            <a href="tel:+918660449970" className="inline-flex items-center gap-3 underline-offset-4 hover:underline">
+              <Phone aria-hidden className="size-[18px]" />
+              +91 86604 49970
+            </a>
+            <a href="mailto:info@luminexa.in" className="inline-flex items-center gap-3 underline-offset-4 hover:underline">
+              <Mail aria-hidden className="size-[18px]" />
+              info@luminexa.in
+            </a>
+          </div>
+          <p className="mt-6 text-[15px] leading-[1.6] text-muted-foreground">
+            Not sure what you need yet? Look through our{" "}
+            <Link href="/services" className="font-medium text-foreground underline underline-offset-4">
+              services
+            </Link>{" "}
+            or{" "}
+            <Link href="/case-studies" className="font-medium text-foreground underline underline-offset-4">
+              case studies
+            </Link>
+            .
+          </p>
+        </aside>
       </div>
-    </section>
+
+      <div className={`${INNER} mt-14 md:mt-20`}>
+        <CtaBar
+          title="Want to look around"
+          thin="first?"
+          text="See the maps, tours, apps and platforms we have already delivered."
+          href="/portfolio"
+          label="View our work"
+        />
+      </div>
+    </main>
   );
 };
 
-export default EnquiryForm;
+export default GetStartedPage;

@@ -9,6 +9,7 @@
  *
  * Content shape:
  *   headline: string[]            hero lines, animated in
+ *   compact: true               smaller headline, for long words beside a picture
  *   subcopy, tags[], stats[{value,label}]
  *   overview: { title, note, html }
  *   modules:  { label, note, title, items[{title,description,image,points?,subSlug?,href?}], hrefBase? }
@@ -45,6 +46,7 @@ import {
 const EditorialServicePage = ({ content, hero, breadcrumb, extraSections = [] }) => {
   const {
     headline = [],
+    compact = false,
     subcopy,
     tags = [],
     stats = [],
@@ -104,7 +106,13 @@ const EditorialServicePage = ({ content, hero, breadcrumb, extraSections = [] })
               </Mono>
             </nav>
 
-            <h1 className="mt-5 font-[family-name:var(--im-display)] text-[44px] font-bold leading-[1.0] tracking-[-0.03em] sm:text-[58px] md:mt-7 md:text-[68px] md:leading-[0.98] lg:text-[76px]">
+            <h1
+              className={`mt-5 font-[family-name:var(--im-display)] font-bold tracking-[-0.03em] md:mt-7 ${
+                compact
+                  ? "text-[34px] leading-[1.06] sm:text-[46px] md:text-[34px] lg:text-[46px] xl:text-[52px]"
+                  : "text-[44px] leading-[1.0] sm:text-[58px] md:text-[68px] md:leading-[0.98] lg:text-[76px]"
+              }`}
+            >
               {headline.map((line, i) => (
                 <React.Fragment key={line}>
                   {/* Collapses visually between block lines, but keeps the words apart in the H1's text. */}

@@ -11,7 +11,7 @@
  */
 
 const BASE =
-  "w-full rounded-md border bg-background px-3.5 text-[15px] shadow-none " +
+  "w-full rounded-md border bg-background px-3.5 text-[15px] shadow-none dark:bg-background " +
   "transition-colors placeholder:text-muted-foreground/70 " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0";
 

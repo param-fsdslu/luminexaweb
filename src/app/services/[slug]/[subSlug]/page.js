@@ -11,6 +11,7 @@
 import { notFound } from "next/navigation";
 import services from "@/data/serviceData";
 import { buildServiceMetadata, buildServiceSchemas } from "@/lib/serviceMetadata";
+import { hasMoved } from "@/data/servicePaths";
 import SubServiceDetails from "./SubServiceDetails";
 
 const findRecords = (slug, subSlug) => {
@@ -21,7 +22,9 @@ const findRecords = (slug, subSlug) => {
 
 export function generateStaticParams() {
   return services.flatMap((s) =>
-    (s.subServices || []).map((ss) => ({ slug: s.slug, subSlug: ss.subSlug }))
+    (s.subServices || [])
+      .filter((ss) => !hasMoved(s.slug, ss.subSlug))
+      .map((ss) => ({ slug: s.slug, subSlug: ss.subSlug }))
   );
 }
 

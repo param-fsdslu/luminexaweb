@@ -12,18 +12,28 @@ const nextConfig = {
   //  - the 360 tour's three sub-pages
   //  - 3D Immersive (formerly 3D Visualization): digital-twin was merged into the
   //    parent page and 3d-walkthroughs was dropped
+  //
+  // Service pages that moved to an address people search for (src/data/servicePaths.js
+  // has the same paths): the old address goes straight to the new one.
   async redirects() {
+    const moved = {
+      "/services/360-virtual-tour": "/solutions/360-virtual-tour-bangalore",
+      "/services/mapping/image-mapping": "/solutions/interactive-plot-mapping",
+    };
     const removed = {
       "360-virtual-tour": ["360-tour", "drone-tour", "3d-rendered-tour"],
       "3d-visualization": ["digital-twin", "3d-walkthroughs"],
     };
-    return Object.entries(removed).flatMap(([service, subs]) =>
-      subs.map((sub) => ({
-        source: `/services/${service}/${sub}`,
-        destination: `/services/${service}`,
-        permanent: true,
-      }))
-    );
+    return [
+      ...Object.entries(moved).map(([source, destination]) => ({ source, destination, permanent: true })),
+      ...Object.entries(removed).flatMap(([service, subs]) =>
+        subs.map((sub) => ({
+          source: `/services/${service}/${sub}`,
+          destination: moved[`/services/${service}`] || `/services/${service}`,
+          permanent: true,
+        }))
+      ),
+    ];
   },
 };
 

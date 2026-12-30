@@ -83,7 +83,7 @@ const blogs = [
     fullDescription: `
 <p>In an increasingly digital world, customers expect more than static images, videos and traditional brochures. They want to explore, interact and experience spaces before making decisions.</p>
 
-<p><a href="/services/360-virtual-tour"><strong>360° virtual tour technology</strong></a> is transforming this experience by allowing users to explore real-world environments remotely through interactive panoramic visuals. From residential developments and commercial properties to manufacturing facilities, resorts and educational institutions, virtual tours are changing how businesses present their physical spaces.</p>
+<p><a href="/solutions/360-virtual-tour-bangalore"><strong>360° virtual tour technology</strong></a> is transforming this experience by allowing users to explore real-world environments remotely through interactive panoramic visuals. From residential developments and commercial properties to manufacturing facilities, resorts and educational institutions, virtual tours are changing how businesses present their physical spaces.</p>
 
 <p>At <strong>Luminexa Technologies, Bangalore</strong>, we develop interactive and immersive virtual tour solutions that connect real-world environments with digital experiences.</p>
 

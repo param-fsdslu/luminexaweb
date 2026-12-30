@@ -1,18 +1,16 @@
-/* Server shell: exports this route's metadata; PortfolioPage is the client UI. */
-/* noindex: a coming-soon page with no content of its own yet. Drop `noindex` (and add it to
-   src/app/sitemap.js) when the real portfolio launches. */
+/* The portfolio is empty for now, as asked. To show the projects again, render
+   <Projects /> (./Projects.js) in place of <ComingSoon />. */
 
 import { pageMetadata } from "@/lib/seo";
-import PortfolioPage from "./PortfolioPage";
+import ComingSoon from "./ComingSoon";
 
 export const metadata = pageMetadata({
-  title: "Portfolio (Coming Soon) | Luminexa",
+  title: "Portfolio: Coming Soon | Luminexa",
   description:
-    "Luminexa's project portfolio is on its way. In the meantime, read our case studies or get in touch about your project.",
+    "The Luminexa portfolio is coming soon: interactive plot maps, 360° virtual tours, aerial visualization and web platforms.",
   path: "/portfolio",
-  noindex: true,
 });
 
 export default function Page() {
-  return <PortfolioPage />;
+  return <ComingSoon />;
 }

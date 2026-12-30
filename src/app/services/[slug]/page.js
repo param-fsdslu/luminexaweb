@@ -11,12 +11,13 @@
 import { notFound } from "next/navigation";
 import services from "@/data/serviceData";
 import { buildServiceMetadata, buildServiceSchemas } from "@/lib/serviceMetadata";
+import { hasMoved } from "@/data/servicePaths";
 import ServiceDetails from "./ServiceDetails";
 
 const findService = (slug) => services.find((s) => s.slug === slug);
 
 export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
+  return services.filter((s) => !hasMoved(s.slug)).map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }) {

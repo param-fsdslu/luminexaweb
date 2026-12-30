@@ -111,7 +111,7 @@ export const viewport = {
 /* -------------------------------------------------------------------------- */
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${montserrat.variable} ${spaceGrotesk.variable} antialiased`}
       >

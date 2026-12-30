@@ -18,7 +18,7 @@ import {
   Layers,
 } from "lucide-react";
 import services from "@/data/serviceData";
-import VirtualTourPage from "@/components/services/VirtualTourPage";
+import { servicePath } from "@/data/servicePaths";
 import CrmErpPage from "@/components/services/CrmErpPage";
 import WebDevelopmentPage from "@/components/services/WebDevelopmentPage";
 import CustomWebAppPage from "@/components/services/CustomWebAppPage";
@@ -90,7 +90,7 @@ const SubServiceTile = ({ parentSlug, serviceImage, subService }) => {
 
   return (
     <Link
-      href={`/services/${parentSlug}/${subService.subSlug}`}
+      href={servicePath(parentSlug, subService.subSlug)}
       className="group block"
     >
       <motion.div
@@ -172,9 +172,9 @@ const SubServiceTile = ({ parentSlug, serviceImage, subService }) => {
   );
 };
 
-/* Services with a hand-built page; everything else falls through to the template below. */
+/* Services with a hand-built page; everything else falls through to the template below.
+   (The 360 tour has one too, at /solutions: see servicePaths.js.) */
 const BESPOKE_PAGES = {
-  "360-virtual-tour": VirtualTourPage,
   "crm-erp": CrmErpPage,
   "website-app-development": WebDevelopmentPage,
   "custom-web-application": CustomWebAppPage,

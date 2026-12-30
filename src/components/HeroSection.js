@@ -26,7 +26,9 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { getImageProps } from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import { revealed } from "@/lib/revealed";
 
 const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
@@ -44,7 +46,8 @@ const PORTRAIT = "(max-aspect-ratio: 1/1)";
    screen, under it. `from`–`to` is where a slide is fully shown, as progress
    through the hero (0–1). Its words fade in one after another over the REVEAL
    before `from`, and out again, in the same order, over the REVEAL after `to`.
-   The first is there from the start, in the centre, and leaves with the first
+   The first is there from the start, in the centre (the loading screen's clouds
+   clear to it, see .opening-word in loader/opening.js), and leaves with the first
    bit of scrolling; the last stays to the end (to: 1). */
 const SLIDES = [
   {
@@ -144,7 +147,8 @@ const HeroSection = () => {
   const sceneRef = useRef(null);
   const progress = useRef(0);
   const startedRef = useRef(false);
-  /* wordRefs.current[slide][word]; the quote comes last, as if one more word */
+  /* wordRefs.current[slide][word]; the quote comes last, as if one more word
+     (and in the opening, the button after it) */
   const wordRefs = useRef(SLIDES.map(() => []));
   const fadeRef = useRef(null);
   const titlesRef = useRef(null);
@@ -179,14 +183,17 @@ const HeroSection = () => {
         );
       }
       const step = n > 1 ? (REVEAL - WORD_FADE) / (n - 1) : 0;
-      words.forEach((el, k) => {
+      words.forEach((el, place) => {
         if (!el) return;
+        const k = Math.min(place, n - 1); // the button goes with the quote
         const inFrom = from - REVEAL + k * step;
         const outFrom = to + k * step;
         const tIn = smooth(clamp01((p - inFrom) / WORD_FADE));
         const tOut = smooth(clamp01((outFrom + WORD_FADE - p) / WORD_FADE));
         const opacity = Math.min(tIn, tOut);
         el.style.opacity = String(opacity);
+        // a button that has faded away can't be pressed or tabbed to
+        if (el.tagName === "A") el.style.visibility = opacity < 0.05 ? "hidden" : "";
         el.style.transform = `translate3d(0, ${((1 - tIn) - (1 - tOut)) * WORD_SHIFT}px, 0)`;
         el.style.filter = opacity > 0.99 ? "" : `blur(${((1 - opacity) * WORD_BLUR).toFixed(1)}px)`;
       });
@@ -198,7 +205,7 @@ const HeroSection = () => {
     if (reducedMotion) {
       // the stacked titles: drop anything a scroll painted before this was known
       wordRefs.current.flat().forEach((el) => {
-        if (el) el.style.opacity = el.style.transform = el.style.filter = "";
+        if (el) el.style.opacity = el.style.transform = el.style.filter = el.style.visibility = "";
       });
       if (fadeRef.current) fadeRef.current.style.transform = "";
       if (titlesRef.current) titlesRef.current.style.opacity = "";
@@ -291,7 +298,9 @@ const HeroSection = () => {
       <div ref={trackRef} data-hero-screen className={`relative -mt-16 ${reducedMotion ? "" : "h-[600vh]"}`}>
         <div
           ref={stickyRef}
-          className="sticky top-0 h-svh min-h-[560px]"
+          /* as tall as the screen gets without a phone browser's bars, so that no
+             strip opens under it as they go; the titles keep to what is always in view */
+          className={`sticky top-0 min-h-[560px] ${reducedMotion ? "h-svh" : "h-lvh"}`}
         >
           <div className="relative isolate h-full overflow-hidden bg-black text-white">
             {/* the city: its poster, then the live scene over it */}
@@ -363,7 +372,7 @@ const HeroSection = () => {
                 a portrait one (with reduced motion, all of them in a grid). The
                 navbar's floating pill stays hidden until this whole section has
                 scrolled away. */}
-            <div ref={titlesRef} className="absolute inset-0 px-4 landscape:px-[6%]">
+            <div ref={titlesRef} className="absolute inset-x-0 top-0 h-svh min-h-[560px] px-4 landscape:px-[6%]">
               <h1
                 className={`grid h-full w-full text-center text-[min(30px,6.9vw)] font-bold leading-[1.08] tracking-[-0.04em] [text-shadow:0_2px_28px_rgba(0,0,0,0.35)] [text-wrap:balance] sm:text-[38px] lg:text-[44px] ${
                   reducedMotion ? "content-end gap-x-10 gap-y-7 pb-[7svh] landscape:grid-cols-2" : ""
@@ -382,14 +391,16 @@ const HeroSection = () => {
                         reducedMotion
                           ? ""
                           : opening
-                            ? "self-center text-[34px] [grid-area:1/1] sm:text-[46px] lg:text-[58px]"
+                            ? /* from tablets up: the size of the other titles, on one line, its quote on one under it */
+                              "self-center text-[34px] [grid-area:1/1] sm:text-[46px] md:whitespace-nowrap md:text-[38px] lg:text-[44px]"
                             : `self-end pb-[14svh] [grid-area:1/1] landscape:self-center landscape:pb-0 landscape:text-left ${
                                 side === "right" ? "landscape:w-fit landscape:justify-self-end" : "landscape:w-fit landscape:justify-self-start"
                               }`
                       }`}
                     >
                       {lines.map((text, line) => (
-                        <span key={text} className="block">
+                        <span key={text} className={opening && !reducedMotion ? "block md:inline" : "block"}>
+                          {line > 0 && " "}
                           {words.map((w, k) =>
                             w.line !== line ? null : (
                               <React.Fragment key={w.word}>
@@ -399,7 +410,8 @@ const HeroSection = () => {
                                   ref={(el) => {
                                     (wordRefs.current[i] ??= [])[k] = el;
                                   }}
-                                  className={`inline-block will-change-[opacity,transform,filter] ${
+                                  style={opening ? { "--word": k } : undefined}
+                                  className={`${opening ? "opening-word " : ""}inline-block will-change-[opacity,transform,filter] ${
                                     w.accent ? "text-lumen" : ""
                                   } ${reducedMotion || opening ? "" : "opacity-0"}`}
                                 >
@@ -414,8 +426,11 @@ const HeroSection = () => {
                         ref={(el) => {
                           (wordRefs.current[i] ??= [])[words.length] = el;
                         }}
-                        className={`mx-auto mt-3 max-w-[330px] text-[15px] font-normal italic leading-[1.5] tracking-normal text-white/90 will-change-[opacity,transform,filter] sm:mt-4 sm:max-w-[400px] sm:text-[18px] lg:text-[20px] ${
-                          reducedMotion ? "hidden sm:block" : opening ? "block" : `block opacity-0 landscape:mx-0 ${
+                        style={opening ? { "--word": words.length } : undefined}
+                        className={`${opening ? "opening-word " : ""}mx-auto max-w-[330px] text-[15px] font-normal italic leading-[1.5] tracking-normal text-white/90 will-change-[opacity,transform,filter] sm:max-w-[400px] sm:text-[18px] lg:text-[20px] ${
+                          opening ? "mt-1.5 sm:mt-2" : "mt-3 sm:mt-4"
+                        } ${
+                          reducedMotion ? "hidden sm:block" : opening ? "block md:max-w-none" : `block opacity-0 landscape:mx-0 ${
                                 /* as wide as the title, so both end as far from the edge as the left ones begin */
                                 side === "right" ? "landscape:w-0 landscape:min-w-full" : ""
                               }`
@@ -427,6 +442,28 @@ const HeroSection = () => {
                   );
                 })}
               </h1>
+
+              {/* Under the opening title, and gone with it. Outside the <h1>, whose
+                  titles are aria-hidden; each offset is half that title's height at
+                  its size, and a gap. The top bar's own button only shows with its
+                  menu open (Navbar.js). */}
+              <Link
+                href="/getstarted"
+                ref={(el) => {
+                  wordRefs.current[0][SLIDE_WORDS[0].length + 1] = el;
+                }}
+                style={{ "--word": SLIDE_WORDS[0].length }}
+                className={`opening-word group absolute inset-x-0 mx-auto flex h-12 w-fit items-center gap-2 rounded-full bg-lumen px-6 text-[15px] font-semibold text-lumen-foreground outline-offset-4 will-change-[opacity,transform,filter] focus-visible:!outline-2 focus-visible:!outline-white ${
+                  reducedMotion ? "top-20" : "top-[calc(50%+80px)] sm:top-[calc(50%+98px)] md:top-[calc(50%+56px)] lg:top-[calc(50%+63px)]"
+                }`}
+              >
+                Get Started
+                <ArrowUpRight
+                  aria-hidden
+                  strokeWidth={2.6}
+                  className="size-[18px] transition-[rotate] duration-300 group-hover:rotate-45 motion-reduce:transition-none"
+                />
+              </Link>
             </div>
 
             {/* the bottom edge, dissolving into the page */}
@@ -443,7 +480,7 @@ const HeroSection = () => {
             {!reducedMotion && (
               <span
                 aria-hidden
-                className={`pointer-events-none absolute bottom-8 left-1/2 h-10 w-px -translate-x-1/2 overflow-hidden bg-white/25 transition-opacity duration-500 ${
+                className={`pointer-events-none absolute left-1/2 top-[calc(100svh-4.5rem)] [@media(max-height:500px)]:hidden h-10 w-px -translate-x-1/2 overflow-hidden bg-white/25 transition-opacity duration-500 ${
                   started ? "opacity-0" : "opacity-100"
                 }`}
               >

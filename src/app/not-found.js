@@ -34,7 +34,7 @@ const EASE = [0.22, 1, 0.36, 1];
 
 const ROUTES = [
   { href: "/services", title: "Capabilities", note: "AI, mapping, WebAR, 3D and more" },
-  { href: "/portfolio", title: "Our work", note: "Projects we've delivered" },
+  { href: "/portfolio", title: "Our work", note: "Coming soon" },
   { href: "/case-studies", title: "Success stories", note: "Real results and launches" },
   { href: "/blogs", title: "Insights", note: "Guides, articles and updates" },
   { href: "/contact-us", title: "Contact us", note: "Tell us what you were looking for" },

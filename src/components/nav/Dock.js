@@ -3,8 +3,8 @@
 /**
  * The links at the bottom of the screen, below the hero of every page: the logo,
  * for the home page, in a short white pill of its own, and beside it a wide white
- * bar of black icons that ends in a lime pill with an arrow, for the contact
- * page. The one pointed at grows a little. The names are for screen readers and
+ * bar of black icons that ends in a lime pill with an arrow, for the Get
+ * Started page. The one pointed at grows a little. The names are for screen readers and
  * the browser's own tooltip. On phones it is as wide as the page's text, and
  * the icons share the width.
  */
@@ -70,7 +70,7 @@ export default function Dock({ visible, isActive }) {
               </li>
             ))}
             <li className="flex-[1.35] sm:ml-2 sm:flex-none">
-              <Link {...names("/contact-us", "Contact")} className={`${LINK} bg-lumen sm:w-[58px]`}>
+              <Link {...names("/getstarted", "Get Started")} className={`${LINK} bg-lumen sm:w-[58px]`}>
                 <ArrowUpRight
                   aria-hidden
                   strokeWidth={2.8}

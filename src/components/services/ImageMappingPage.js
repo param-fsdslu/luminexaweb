@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Bespoke page for /services/mapping/image-mapping.
+ * Bespoke page for /solutions/interactive-plot-mapping (once /services/mapping/image-mapping).
  *
  * Implements the "Image Mapping — redesign" design doc: an editorial, hairline-ruled
  * layout with a live interactive plot map in the hero. Everything except the map

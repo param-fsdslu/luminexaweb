@@ -138,7 +138,7 @@ const CARD_STEP = (CARDS[1] - CARDS[0] - CARD_LEN) / (FEATURES.length - 1);
 
 /* a layer of the stage, its content in the middle */
 const STAGE =
-  "absolute inset-0 flex items-center justify-center px-4 pb-[84px] pt-6 sm:pb-[96px] md:px-8";
+  "absolute inset-x-0 top-0 h-svh flex items-center justify-center px-4 pb-[84px] pt-6 sm:pb-[96px] md:px-8";
 const DISPLAY = { fontFamily: "var(--font-display, 'Montserrat', sans-serif)" };
 
 const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
@@ -230,7 +230,7 @@ export default function DifferenceFilm() {
     const el = track.current;
     if (!el) return 0;
     const r = el.getBoundingClientRect();
-    const span = r.height - window.innerHeight;
+    const span = r.height - stage.current.offsetHeight;
     return span > 0 ? clamp01(-r.top / span) : 0;
   }, []);
 
@@ -260,7 +260,7 @@ export default function DifferenceFilm() {
   /* what follows the scroll at once: the film's shape and leaving, the title
      and the capabilities (the picture itself trails a little, see below) */
   const update = useCallback(() => {
-    if (!layoutRef.current) return;
+    if (!layoutRef.current || !track.current) return;
     const p = progress();
     const z = ease(within(p, ZOOM));
     if (z !== lastZoom.current) {
@@ -274,7 +274,7 @@ export default function DifferenceFilm() {
 
     /* coming up out of the page: see-through at first, its top edge softest */
     const top = track.current.getBoundingClientRect().top;
-    const here = reducedRef.current ? 1 : within(1 - top / window.innerHeight, ARRIVE);
+    const here = reducedRef.current ? 1 : within(1 - top / stage.current.offsetHeight, ARRIVE);
     const veil = here < 1 ? `linear-gradient(to bottom, transparent, black ${n((1 - here) * 90)}%)` : "none";
 
     const left = ease(within(p, LEAVE));
@@ -310,7 +310,7 @@ export default function DifferenceFilm() {
     open(i);
     if (progress() >= CARDS[1]) return;
     const { bottom } = track.current.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + bottom - window.innerHeight });
+    window.scrollTo({ top: window.scrollY + bottom - stage.current.offsetHeight });
   };
 
   /* both ends of the zoom come from where the film and the wordmark's slot are */
@@ -433,7 +433,7 @@ export default function DifferenceFilm() {
     <div ref={track} className={reduced ? "" : "relative h-[550vh]"}>
       <div
         ref={stage}
-        className={`${reduced ? "relative min-h-[100svh]" : "sticky top-0 h-[100svh]"} overflow-hidden`}
+        className={`${reduced ? "relative min-h-[100svh]" : "sticky top-0 h-lvh"} overflow-hidden`}
       >
         {/* the film: the whole screen, cut to the wordmark as it zooms */}
         <div
@@ -483,7 +483,7 @@ export default function DifferenceFilm() {
           className={
             reduced
               ? "relative flex min-h-[100svh] items-center justify-center px-4 py-20 md:px-8"
-              : "absolute inset-0 flex justify-center px-4 pb-[92px] pt-[84px] md:px-8 lg:pb-[104px] lg:pt-[clamp(40px,7svh,84px)]"
+              : "absolute inset-x-0 top-0 h-svh flex justify-center px-4 pb-[92px] pt-[84px] md:px-8 lg:pb-[104px] lg:pt-[clamp(40px,7svh,84px)]"
           }
         >
           <div className={`flex w-full max-w-[1216px] flex-col lg:max-h-[860px] lg:self-center ${reduced ? "h-[80svh]" : "h-full"}`}>

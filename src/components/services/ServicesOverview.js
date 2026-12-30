@@ -20,6 +20,8 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import services from "@/data/serviceData";
 import { SERVICE_NAMES } from "@/data/serviceNames";
+import { servicePath } from "@/data/servicePaths";
+import SolutionLinks from "./SolutionLinks";
 import {
   INNER,
   Mono,
@@ -60,7 +62,7 @@ const subCountOf = (service) =>
 const IndexRow = ({ service, index, onEnter, isActive, innerRef }) => (
   <Link
     ref={innerRef}
-    href={`/services/${service.slug}`}
+    href={servicePath(service.slug)}
     className="group block border-b border-[var(--im-line-strong)] outline-none"
     onMouseEnter={onEnter}
     onFocus={onEnter}
@@ -167,7 +169,7 @@ const PreviewPanel = ({ list, activeIndex }) => {
           </Mono>
 
           <Link
-            href={`/services/${active.slug}`}
+            href={servicePath(active.slug)}
             className="mt-4 flex items-center justify-center gap-1.5 rounded-[5px] bg-lumen px-4 py-2.5 text-[13px] font-semibold text-lumen-foreground transition-opacity hover:opacity-90"
           >
             Open service
@@ -351,6 +353,16 @@ const ServicesOverview = () => {
               Nothing under that filter yet.
             </p>
           )}
+        </div>
+      </section>
+
+      {/* SOLUTIONS: one page for each thing people look for */}
+      <section id="solutions" className={`border-b border-[var(--im-line)] ${PAD} py-10 md:py-[72px]`}>
+        <div className={INNER}>
+          <h2 className="mb-7 font-[family-name:var(--im-display)] text-[30px] font-bold leading-[1.08] tracking-[-0.03em] sm:text-[38px] md:mb-10 lg:text-[44px]">
+            Solutions we are asked for most
+          </h2>
+          <SolutionLinks />
         </div>
       </section>
 

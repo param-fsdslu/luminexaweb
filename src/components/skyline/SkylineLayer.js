@@ -9,9 +9,10 @@
  * behind the footer's wordmark), and the city is drawn into it while it is on
  * screen, the camera moving along the spot's `views` with the scroll.
  *
- * The canvas is as big as the screen (and a little more) and is moved down
- * the page along with it, rather than fixed: the browser then scrolls city
- * and page together, and the two cannot slip apart on a phone.
+ * The canvas stands inside the spot it is drawn for, and moves into the next one
+ * as that comes near. So the browser itself scrolls or pins it with the page.
+ * Never place it from the scroll position instead: a finger scrolls the page
+ * without waiting for scripts, and the city would jump about behind the text.
  *
  * It loads as the first spot comes near, never with the browser's data saver
  * on, and draws only while something moves. With reduced motion it is there,
@@ -28,8 +29,8 @@ const BASE_VIEW = { x: 350, y: 150, z: -480, dist: 1100, pitch: 3, heading: 0, f
 /* how much of a spot's left, right, top and bottom fades out */
 const SOFT = [0.2, 0.2, 0.04, 0];
 
-/* how far the canvas reaches past the screen, above and below (px) */
-const OVER = 90;
+/* how near a spot is drawn already, in screens */
+const NEAR = 0.6;
 /* how quickly the turning catches up with the scroll (per second) */
 export const FOLLOW = 6;
 /* device pixels per CSS pixel: at most, and as little as a slow machine gets */
@@ -85,7 +86,7 @@ export function SkylineSpot({ views, along = "screen", soft = SOFT, clouds = {},
     <span
       aria-hidden
       data-skyline-spot={JSON.stringify({ views, along, soft, clouds })}
-      className={`pointer-events-none ${className}`}
+      className={`pointer-events-none z-[-5] ${className}`}
     />
   );
 }
@@ -107,13 +108,14 @@ function readSpot(source) {
 }
 
 export default function SkylineLayer() {
-  const boxRef = useRef(null);
-  const canvasRef = useRef(null);
+  const screenRef = useRef(null);
 
   useEffect(() => {
-    const box = boxRef.current;
-    const canvas = canvasRef.current;
-    if (!box || !canvas || navigator.connection?.saveData) return undefined;
+    const screen = screenRef.current;
+    if (!screen || navigator.connection?.saveData) return undefined;
+    const canvas = document.createElement("canvas");
+    canvas.dataset.skylineCanvas = "";
+    canvas.className = "block h-full w-full opacity-0 transition-opacity duration-700";
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const spots = [...document.querySelectorAll("[data-skyline-spot]")].map((el) => ({
@@ -129,17 +131,24 @@ export default function SkylineLayer() {
     let ratio = Math.min(window.devicePixelRatio || 1, SHARPEST);
     let drawn = "";
     let slow = 0;
+    let size = "";
 
-    const resize = () => {
-      if (!scene || !canvas.clientWidth) return;
-      scene.resize(canvas.clientWidth, canvas.clientHeight, ratio);
+    /* fits the drawing to the canvas; that wipes it, so only when it has changed */
+    const fit = () => {
+      const { clientWidth: w, clientHeight: h } = canvas;
+      const next = `${w} ${h} ${ratio}`;
+      if (!w || !h || next === size) return;
+      size = next;
+      scene.resize(w, h, ratio);
       drawn = "";
     };
 
-    /* the boxes on screen, in the window's coordinates, and the view in each */
-    const places = (dt) => {
-      const vh = window.innerHeight;
-      const list = [];
+    /* the spot on screen, or the nearest to it, and the view in it */
+    const place = (dt) => {
+      // the screen without the phone browser's bars, which come and go with the scroll
+      const vh = screen.offsetHeight;
+      let best = null;
+      let nearest = Infinity;
       spots.forEach((spot) => {
         // the page can change a spot's views while it is open
         if (spot.el.dataset.skylineSpot !== spot.source) {
@@ -148,48 +157,47 @@ export default function SkylineLayer() {
         }
         const rect = spot.el.getBoundingClientRect();
         if (!rect.width) return; // hidden at this screen size
-        if (rect.bottom < -OVER || rect.top > vh + OVER) {
+        const away = Math.max(-rect.bottom, rect.top - vh, 0);
+        if (away > vh * NEAR) {
           spot.now = null;
           return;
         }
+        if (away >= nearest) return;
+        nearest = away;
         let way = (vh - rect.top) / (vh + rect.height);
         if (spot.along === "end") {
           const end = document.documentElement.getBoundingClientRect().bottom;
           way = (vh - rect.top) / Math.max(end - rect.top, 1);
         } else if (spot.along === "track") {
           const track = spot.el.closest("[data-skyline-track]").getBoundingClientRect();
-          way = -track.top / Math.max(track.height - vh, 1);
+          way = -track.top / Math.max(track.height - rect.height, 1);
         }
         const want = clamp01(way);
-        // the camera trails the scroll a little; the place never does
+        // the camera trails the scroll a little
         spot.now = spot.now === null || still ? want : spot.now + (want - spot.now) * (1 - Math.exp(-FOLLOW * dt));
         if (Math.abs(want - spot.now) < 0.0004) spot.now = want;
-        list.push({ rect, p: spot.now, view: { ...viewAt(spot.views, still ? 0.6 : spot.now), soft: spot.soft, clouds: cloudsAt(spot.clouds, spot.now) } });
+        best = spot;
       });
-      return list;
+      return best;
     };
 
     const paint = (dt) => {
-      const list = places(dt);
-      // the page's own height: scrollHeight would count this canvas too, and a
-      // page that got shorter would keep an empty strip at its end
-      const page = document.documentElement.offsetHeight;
-      const top = Math.min(
-        Math.max(window.scrollY - OVER, 0),
-        Math.max(page - canvas.clientHeight, 0)
-      );
-      const offset = window.scrollY - top;
-      const state = list
-        .map(({ rect, p }) => [rect.left, rect.top + offset, rect.width, rect.height, p * 1000].map((n) => n.toFixed(1)))
-        .join("|");
+      const spot = place(dt);
+      if (!spot) return false;
+      if (canvas.parentNode !== spot.el) {
+        spot.el.append(canvas);
+        drawn = "";
+      }
+      fit();
+      const state = (spot.now * 1000).toFixed(1);
       if (state === drawn) return false;
       drawn = state;
-      box.style.transform = `translate3d(0, ${top}px, 0)`;
       scene.clear();
-      list.forEach(({ rect, view }) =>
-        scene.draw({ left: rect.left, top: rect.top + offset, width: rect.width, height: rect.height }, view)
+      scene.draw(
+        { left: 0, top: 0, width: canvas.clientWidth, height: canvas.clientHeight },
+        { ...viewAt(spot.views, still ? 0.6 : spot.now), soft: spot.soft, clouds: cloudsAt(spot.clouds, spot.now) }
       );
-      return list.length > 0;
+      return true;
     };
 
     const tick = (now) => {
@@ -202,7 +210,7 @@ export default function SkylineLayer() {
         if (slow > 14 && ratio > SOFTEST) {
           ratio = Math.max(ratio * 0.8, SOFTEST);
           slow = 0;
-          resize();
+          paint(0);
         }
       }
       frame = requestAnimationFrame(tick);
@@ -225,7 +233,7 @@ export default function SkylineLayer() {
         entries.forEach((e) => (e.isIntersecting ? near.add(e.target) : near.delete(e.target)));
         run();
       },
-      { rootMargin: "60% 0px" }
+      { rootMargin: `${NEAR * 100}% 0px` }
     );
 
     const load = async () => {
@@ -238,9 +246,8 @@ export default function SkylineLayer() {
           return;
         }
         scene = made;
-        resize();
         paint(0);
-        box.style.opacity = "1";
+        canvas.style.opacity = "1";
         run();
       } catch {
         // no WebGL, or a file is missing: the page is complete without it
@@ -255,7 +262,7 @@ export default function SkylineLayer() {
       { rootMargin: "300% 0px" }
     );
 
-    const ro = new ResizeObserver(resize);
+    const ro = new ResizeObserver(() => scene && paint(0));
     spots.forEach(({ el }) => {
       watch.observe(el);
       start.observe(el);
@@ -271,17 +278,11 @@ export default function SkylineLayer() {
       ro.disconnect();
       document.removeEventListener("visibilitychange", run);
       scene?.dispose();
+      canvas.remove();
     };
   }, []);
 
-  return (
-    <div
-      ref={boxRef}
-      aria-hidden
-      className="skyline-layer pointer-events-none absolute left-0 top-0 z-[-5] w-full overflow-hidden opacity-0 transition-opacity duration-700"
-      style={{ height: `calc(100lvh + ${OVER * 2}px)` }}
-    >
-      <canvas ref={canvasRef} className="block h-full w-full" />
-    </div>
-  );
+  /* Nothing to see: it measures the screen, and globals.css gives a page that
+     has it the footer with the city. */
+  return <div ref={screenRef} aria-hidden className="skyline-layer pointer-events-none invisible absolute left-0 top-0 h-lvh w-0" />;
 }

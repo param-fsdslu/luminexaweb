@@ -100,7 +100,7 @@ const Step = ({ n }) => (
 const Panel = ({ stop, set, children }) => (
   <div
     ref={set}
-    className={`absolute inset-0 flex items-end pb-28 opacity-0 lg:items-center lg:pb-10 ${PAD}`}
+    className={`absolute inset-x-0 top-0 flex h-svh items-end pb-28 opacity-0 lg:items-center lg:pb-10 ${PAD}`}
     style={{ visibility: "hidden" }}
   >
     <div className={`${INNER} flex h-[calc(50svh-7rem)] w-full items-center lg:h-auto ${isLeft(stop) ? "" : "lg:justify-end"}`}>
@@ -121,7 +121,7 @@ export default function MainProduct() {
     let now = null;
     const way = () => {
       const { top, height } = el.getBoundingClientRect();
-      return clamp01(-top / Math.max(height - window.innerHeight, 1)) * STEPS;
+      return clamp01(-top / Math.max(height - el.firstElementChild.offsetHeight, 1)) * STEPS;
     };
     const place = () => {
       panels.current.forEach((panel, i) => {
@@ -172,7 +172,9 @@ export default function MainProduct() {
       className="relative mt-16 h-[520vh] font-[family-name:var(--im-body)] text-[var(--im-ink)] antialiased"
       style={THEME}
     >
-      <div className="sticky top-0 h-svh overflow-hidden">
+      {/* as tall as the screen gets without a phone browser's bars, so that no strip
+          opens under it as they go; the texts keep to what is always in view */}
+      <div className="sticky top-0 h-lvh overflow-hidden">
         <SkylineSpot
           along="track"
           className="absolute inset-0 hidden lg:block"
